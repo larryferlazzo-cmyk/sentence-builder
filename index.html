@@ -1,0 +1,1949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sentence Builder &amp; Grammar Frames Lab — Beginning ELL Practice Suite</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Nunito (Kids K-4) and Inter (Older 5+) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-cream: #FAF8F5;
+      --ink-slate: #1E293B;
+    }
+    body {
+      background-color: var(--bg-cream);
+      color: var(--ink-slate);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    body.level-kids {
+      font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+    }
+    .tile-pop {
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+    }
+    .tile-pop:active {
+      transform: scale(0.96);
+    }
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        color: #000000 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      .print-card {
+        border: 1px solid #CBD5E1 !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-amber-200">
+
+  <!-- Lightweight Inline Toast Notification Banner -->
+  <div id="toast" class="no-print fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-2xl bg-slate-900 text-white px-4 py-3 text-sm font-medium shadow-xl transition-opacity"></div>
+
+  <!-- Sticky Top Navigation Header -->
+  <header class="no-print sticky top-0 z-30 bg-[#FAF8F5]/95 backdrop-blur border-b border-slate-200/80">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Title & Hub Link -->
+      <div class="flex items-center gap-3">
+        <a href="https://larryferlazzo-cmyk.github.io/" title="Back to ELL Suite Hub" class="inline-flex items-center justify-center w-10 h-10 rounded-2xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 shadow-sm text-lg">🏠</a>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-2xl">🧩</span>
+            <h1 id="app-title" class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900">Sentence Builder &amp; Grammar Frames Lab</h1>
+          </div>
+          <p id="app-subtitle" class="text-xs text-slate-500">Grow root sentences step by step from simple ideas to detailed English</p>
+        </div>
+      </div>
+
+      <!-- Universal Suite Controls Bar -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Age Level Toggle (?level=kids vs ?level=older) -->
+        <div class="inline-flex rounded-2xl bg-white p-1 border border-slate-200 shadow-sm" role="group" aria-label="Age Level">
+          <button id="btn-level-kids" onclick="setLevel('kids')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition">🧸 Kids (K–4)</button>
+          <button id="btn-level-older" onclick="setLevel('older')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition">🎒 Older (5+)</button>
+        </div>
+
+        <!-- 11 Home Languages + English Only Selector -->
+        <div class="relative">
+          <label for="lang-select" class="sr-only">Home Language</label>
+          <select id="lang-select" onchange="setLanguage(this.value)" class="rounded-2xl bg-white border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
+            <option value="en">🌐 English Only</option>
+            <option value="es">🌐 Español (Spanish)</option>
+            <option value="ar">🌐 العربية (Arabic)</option>
+            <option value="zh">🌐 中文 (Mandarin)</option>
+            <option value="uk">🌐 Українська (Ukrainian)</option>
+            <option value="vi">🌐 Tiếng Việt (Vietnamese)</option>
+            <option value="prs">🌐 دری (Dari)</option>
+            <option value="ps">🌐 پښتو (Pashto)</option>
+            <option value="fr">🌐 Français (French)</option>
+            <option value="pt">🌐 Português (Portuguese)</option>
+            <option value="tl">🌐 Tagalog</option>
+            <option value="ko">🌐 한국어 (Korean)</option>
+          </select>
+        </div>
+
+        <!-- Dual-Speed Web Speech Audio Toggle -->
+        <div class="inline-flex rounded-2xl bg-white p-1 border border-slate-200 shadow-sm" role="group" aria-label="Speech Speed">
+          <button id="btn-speed-slow" onclick="setSpeed(0.75)" class="px-2.5 py-1.5 rounded-xl text-xs font-bold transition" title="Slow & Clear (0.75x)">🐢 0.75x</button>
+          <button id="btn-speed-normal" onclick="setSpeed(1.0)" class="px-2.5 py-1.5 rounded-xl text-xs font-bold transition" title="Normal Speed (1.0x)">🐇 1.0x</button>
+        </div>
+
+        <!-- Star Progress Counter -->
+        <div class="inline-flex items-center gap-1.5 rounded-2xl bg-amber-100 border border-amber-300 px-3 py-1.5 text-xs font-extrabold text-amber-900 shadow-sm">
+          <span>⭐</span>
+          <span id="star-count">0</span>
+        </div>
+
+        <!-- Print / Save PDF Report Button -->
+        <button onclick="openReportModal()" class="inline-flex items-center gap-1.5 rounded-2xl bg-white border border-slate-200 hover:bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700 shadow-sm">
+          <span>🖨️</span>
+          <span class="hidden sm:inline">Report</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-6xl w-full mx-auto px-4 py-6 flex-1">
+
+    <!-- Teacher Custom Class Set Banner (shown when ?c= is active) -->
+    <div id="custom-banner" class="no-print hidden mb-5 rounded-3xl bg-indigo-50 border border-indigo-200 p-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span class="text-2xl">👩‍🏫</span>
+        <div>
+          <p class="text-sm font-extrabold text-indigo-950" id="custom-banner-title">Teacher Custom Sentence Set Active</p>
+          <p class="text-xs text-indigo-700">Practicing custom grammar &amp; sentence frames assigned by your teacher.</p>
+        </div>
+      </div>
+      <button onclick="clearCustomMode()" class="rounded-xl bg-white border border-indigo-200 px-3 py-1.5 text-xs font-bold text-indigo-700 hover:bg-indigo-100">Exit Custom Set</button>
+    </div>
+
+    <!-- Step 1: 6 Foundational Grammar & Syntax Patterns -->
+    <section class="no-print mb-6">
+      <div class="flex items-center justify-between mb-2.5">
+        <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">1. Choose a Grammar &amp; Sentence Pattern</h2>
+        <span id="pattern-progress-badge" class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">0 / 6 Completed</span>
+      </div>
+      <div id="pattern-tabs" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5"></div>
+    </section>
+
+    <!-- Grammar Color-Code Legend & Stage Switcher -->
+    <section class="no-print mb-6">
+      <div class="bg-white rounded-3xl p-3 sm:p-4 border border-slate-200/90 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <!-- Color-Coded Syntax Key -->
+        <div class="flex flex-wrap items-center gap-2 text-xs font-extrabold">
+          <span class="text-slate-500 mr-1">Syntax Key:</span>
+          <span class="px-2.5 py-1 rounded-xl bg-sky-100 text-sky-900 border border-sky-300">Subject / Question</span>
+          <span class="px-2.5 py-1 rounded-xl bg-emerald-100 text-emerald-900 border border-emerald-300">Verb / Action</span>
+          <span class="px-2.5 py-1 rounded-xl bg-amber-100 text-amber-900 border border-amber-300">Object / Expansion Detail</span>
+        </div>
+
+        <!-- Stage Switcher (Part 1: 4-Step Sentence Expansion vs Part 2: 2 Sentence Frame Remixes) -->
+        <div class="inline-flex rounded-2xl bg-slate-100 p-1 border border-slate-200">
+          <button id="stage-btn-build" onclick="setStage('build')" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition">🌱 Part 1: Expand Sentences (4)</button>
+          <button id="stage-btn-remix" onclick="setStage('remix')" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition">✨ Part 2: Frame Remix (2)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PART 1: PROGRESSIVE SENTENCE EXPANSION BUILDER (4 STEPS PER PATTERN) -->
+    <section id="view-build">
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 max-w-3xl mx-auto">
+        <!-- Top Step Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <span id="build-pattern-label" class="inline-block text-xs font-extrabold uppercase tracking-wider text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full mb-1">Pattern 1: Subject + Verb</span>
+            <h3 id="build-step-title" class="text-base sm:text-lg font-extrabold text-slate-900">Step 1 of 4: Core Root Sentence</h3>
+          </div>
+          <div class="flex gap-1.5">
+            <button onclick="prevBuildSentence()" class="rounded-xl bg-slate-100 hover:bg-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700">← Prev</button>
+            <button onclick="nextBuildSentence()" class="rounded-xl bg-slate-100 hover:bg-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700">Next →</button>
+          </div>
+        </div>
+
+        <!-- 4-Step Expansion Ladder Indicator -->
+        <div id="expansion-ladder" class="grid grid-cols-4 gap-2 mb-5"></div>
+
+        <!-- Student How-To Instruction Banner -->
+        <div class="rounded-2xl bg-indigo-50/70 border border-indigo-200/80 px-4 py-2.5 mb-5 flex items-start gap-2.5 text-xs text-indigo-950">
+          <span class="text-base leading-none mt-0.5">🧭</span>
+          <p id="student-expansion-instruction" class="font-semibold leading-relaxed">
+            <strong>How Sentence Expansion Works:</strong> Start with a short root sentence in Step 1. In Steps 2–4, keep the root words and add new details (<em>describing words, where, when,</em> or <em>why</em>) to grow a longer, richer English sentence!
+          </p>
+        </div>
+
+        <!-- Visual Emoji & Home-Language Meaning Prompt Card -->
+        <div class="rounded-3xl bg-[#FAF8F5] border border-slate-200 p-5 sm:p-6 text-center mb-6">
+          <div class="flex items-center justify-center gap-2 mb-2">
+            <span id="build-expansion-badge" class="inline-block text-[11px] font-extrabold uppercase tracking-wider bg-amber-100 text-amber-900 border border-amber-300 px-2.5 py-0.5 rounded-full">🌱 Root Sentence</span>
+          </div>
+          <div id="build-emoji" class="text-6xl sm:text-7xl mb-3 select-none">🍎</div>
+          <p id="build-translation" class="text-base sm:text-lg font-extrabold text-sky-800 mb-2"></p>
+          <p id="build-grammar-tip" class="text-xs font-semibold text-slate-600 mb-4"></p>
+
+          <div class="flex flex-wrap justify-center gap-2">
+            <button onclick="speakTargetSentence()" class="tile-pop inline-flex items-center gap-2 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white px-4 py-2.5 text-xs sm:text-sm font-extrabold shadow-sm">
+              <span>🔊</span>
+              <span>Hear Target Sentence</span>
+            </button>
+            <button onclick="giveTileHint()" class="tile-pop inline-flex items-center gap-1.5 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-950 px-4 py-2.5 text-xs sm:text-sm font-extrabold">
+              <span>💡</span>
+              <span>Hint Next Word</span>
+            </button>
+            <button onclick="resetBuildTiles()" class="tile-pop inline-flex items-center gap-1.5 rounded-2xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 px-3.5 py-2.5 text-xs sm:text-sm font-bold">
+              <span>↺</span>
+              <span>Clear</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Sentence Construction Strip (Placed Tiles) -->
+        <div class="mb-2 flex items-center justify-between">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Your Growing Sentence:</span>
+          <span class="text-[11px] text-slate-400 font-semibold">Tap a placed word to remove it</span>
+        </div>
+        <div id="build-slots" class="min-h-[68px] rounded-3xl bg-slate-50 border-2 border-dashed border-slate-300 p-3.5 flex flex-wrap items-center gap-2.5 mb-5"></div>
+
+        <!-- Shuffled Color-Coded Word Tiles Pool -->
+        <div class="mb-2 flex items-center justify-between">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Word Bank (Tap in Order):</span>
+          <span class="text-[11px] font-bold text-indigo-700">✨ New expansion words are marked with a star</span>
+        </div>
+        <div id="build-pool" class="flex flex-wrap items-center gap-2.5 mb-5"></div>
+
+        <!-- Instant Feedback & Speak-It Follow-Up -->
+        <div id="build-feedback" class="hidden rounded-2xl p-4 text-sm font-extrabold"></div>
+      </div>
+    </section>
+
+    <!-- PART 2: SENTENCE FRAME REMIX (2 OPEN-ENDED FRAMES PER PATTERN) -->
+    <section id="view-remix" class="hidden">
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 max-w-3xl mx-auto">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <span class="inline-block text-xs font-extrabold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full mb-1">Creative Grammar Lab</span>
+            <h3 id="remix-step-title" class="text-base sm:text-lg font-extrabold text-slate-900">Frame Remix 1 of 2 — Expand your own sentence!</h3>
+          </div>
+          <div class="flex gap-1.5">
+            <button onclick="prevRemixFrame()" class="rounded-xl bg-slate-100 hover:bg-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700">← Frame 1</button>
+            <button onclick="nextRemixFrame()" class="rounded-xl bg-slate-100 hover:bg-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700">Frame 2 →</button>
+          </div>
+        </div>
+
+        <!-- Student Remix Instruction Banner -->
+        <div class="rounded-2xl bg-emerald-50/70 border border-emerald-200 px-4 py-2.5 mb-5 flex items-start gap-2.5 text-xs text-emerald-950">
+          <span class="text-base leading-none mt-0.5">✍️</span>
+          <p class="font-semibold leading-relaxed">
+            <strong>Your Turn to Expand:</strong> Use the sentence starter below and add your own rich ending (try including <em>what, where, when,</em> or <em>because</em>). Tap a starter chip or type/speak your own ideas!
+          </p>
+        </div>
+
+        <!-- Frame Prompt & Home-Language Scaffold -->
+        <div class="rounded-3xl bg-[#FAF8F5] border border-slate-200 p-5 sm:p-6 mb-6">
+          <div class="flex items-center gap-3 mb-3">
+            <span id="remix-emoji" class="text-5xl select-none">✨</span>
+            <div>
+              <p class="text-xs font-extrabold uppercase text-slate-500">Sentence Frame Pattern</p>
+              <p id="remix-frame-template" class="text-lg sm:text-xl font-black text-slate-900 mt-0.5"></p>
+              <p id="remix-translation" class="text-sm font-bold text-sky-700 mt-1"></p>
+            </div>
+          </div>
+
+          <!-- Quick Choice Word Chips -->
+          <div class="mt-4">
+            <p class="text-xs font-extrabold text-slate-600 mb-2">1. Tap a word idea below OR type/speak your own ending:</p>
+            <div id="remix-chips" class="flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+
+        <!-- Student Remix Input (Type or Speak) -->
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label for="remix-custom-input" class="text-xs font-extrabold uppercase tracking-wider text-slate-600">2. Complete Your Sentence Ending:</label>
+            <button onclick="dictateRemixEnding()" class="tile-pop inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 text-xs font-extrabold shadow-xs">
+              <span>🎙️</span>
+              <span id="remix-mic-label">Speak Ending</span>
+            </button>
+          </div>
+
+          <!-- Live Assembled Sentence Preview Box -->
+          <div class="rounded-2xl border-2 border-indigo-200 bg-indigo-50/40 p-4 flex flex-col sm:flex-row sm:items-center gap-2">
+            <span id="remix-prefix-text" class="text-base sm:text-lg font-black text-indigo-950 shrink-0">I like to eat</span>
+            <input id="remix-custom-input" type="text" oninput="updateRemixPreview()" placeholder="type or tap a word..." class="flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-base font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+            <span id="remix-suffix-text" class="text-base sm:text-lg font-black text-indigo-950 shrink-0">.</span>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <button onclick="hearAssembledRemix()" class="tile-pop inline-flex items-center gap-2 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white px-4 py-2.5 text-xs sm:text-sm font-extrabold shadow-sm">
+              <span>🔊</span>
+              <span>Hear My New Sentence</span>
+            </button>
+
+            <button onclick="saveRemixedSentence()" class="tile-pop inline-flex items-center gap-2 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white px-5 py-2.5 text-xs sm:text-sm font-extrabold shadow-sm">
+              <span>⭐</span>
+              <span>Save Sentence to Report</span>
+            </button>
+          </div>
+
+          <div id="remix-feedback" class="hidden rounded-2xl p-4 text-sm font-extrabold"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Printable Progress Report Modal -->
+  <div id="report-modal" class="no-print fixed inset-0 z-40 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl border border-slate-200">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-4 mb-5">
+        <div>
+          <h2 class="text-xl font-extrabold text-slate-900">🖨️ Sentence Builder &amp; Grammar Report</h2>
+          <p class="text-xs text-slate-500">Save as PDF or print for class records</p>
+        </div>
+        <button onclick="closeReportModal()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-slate-600">✕</button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+        <div>
+          <label for="student-name-input" class="block text-xs font-extrabold uppercase text-slate-500 mb-1">Student Name</label>
+          <input id="student-name-input" type="text" oninput="saveStudentName(this.value)" placeholder="Enter student name..." class="w-full rounded-2xl border border-slate-300 px-3.5 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-400" />
+        </div>
+        <div class="rounded-2xl bg-amber-50 border border-amber-200 p-3 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-bold text-amber-800">Total Stars Earned</p>
+            <p class="text-2xl font-black text-amber-950" id="report-stars">0 ⭐</p>
+          </div>
+          <div class="text-right">
+            <p class="text-xs font-bold text-slate-600">Sentences Built</p>
+            <p class="text-lg font-extrabold text-slate-900" id="report-built-count">0</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="report-breakdown" class="space-y-2.5 mb-6"></div>
+
+      <div class="mb-6">
+        <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">✨ Student-Created Frame Remixes</h3>
+        <div id="report-remixes-list" class="space-y-2 max-h-48 overflow-y-auto"></div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200">
+        <!-- Two-Step Inline Clear Log Confirmation -->
+        <div>
+          <button id="clear-log-btn-1" onclick="showClearConfirm()" class="rounded-2xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 px-4 py-2 text-xs font-extrabold">🗑️ Clear Student Session Log</button>
+          <div id="clear-log-confirm" class="hidden inline-flex items-center gap-2">
+            <span class="text-xs font-bold text-rose-700">Reset all stars &amp; sentences?</span>
+            <button onclick="confirmClearLog()" class="rounded-xl bg-rose-600 text-white px-3 py-1.5 text-xs font-extrabold">Yes, Reset</button>
+            <button onclick="cancelClearConfirm()" class="rounded-xl bg-slate-200 text-slate-700 px-3 py-1.5 text-xs font-bold">Cancel</button>
+          </div>
+        </div>
+
+        <button onclick="printReport()" class="rounded-2xl bg-slate-900 hover:bg-slate-800 text-white px-5 py-2.5 text-xs sm:text-sm font-extrabold shadow-sm">
+          🖨️ Print / Save PDF
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Clean Print-Only Certificate Sheet -->
+  <section id="print-sheet" class="hidden print-only p-8 max-w-3xl mx-auto">
+    <div class="border-b-2 border-slate-800 pb-4 mb-6 flex justify-between items-end">
+      <div>
+        <h1 class="text-2xl font-extrabold">Sentence Builder &amp; Grammar Frames Lab</h1>
+        <p class="text-sm text-slate-600">Beginning ELL Practice Suite — Student Grammar &amp; Syntax Certificate</p>
+      </div>
+      <p class="text-xs text-slate-500" id="print-date"></p>
+    </div>
+    <div class="grid grid-cols-3 gap-4 mb-6">
+      <div class="print-card p-3 rounded-xl">
+        <p class="text-xs uppercase text-slate-500 font-bold">Student Name</p>
+        <p class="text-base font-extrabold" id="print-student-name">Student</p>
+      </div>
+      <div class="print-card p-3 rounded-xl">
+        <p class="text-xs uppercase text-slate-500 font-bold">Level</p>
+        <p class="text-base font-extrabold" id="print-level">Kids (K–4)</p>
+      </div>
+      <div class="print-card p-3 rounded-xl">
+        <p class="text-xs uppercase text-slate-500 font-bold">Stars &amp; Sentences Built</p>
+        <p class="text-base font-extrabold" id="print-score">0 Stars / 0 Sentences</p>
+      </div>
+    </div>
+    <h2 class="text-sm font-extrabold uppercase tracking-wider mb-3">Grammar Patterns Progress</h2>
+    <div id="print-breakdown" class="space-y-3 mb-6"></div>
+
+    <h2 class="text-sm font-extrabold uppercase tracking-wider mb-3">Student-Created Sentences</h2>
+    <div id="print-remixes" class="space-y-2"></div>
+  </section>
+
+  <!-- Footer & Hidden Teacher Customizer Drawer -->
+  <footer class="no-print border-t border-slate-200/80 bg-white/70 mt-10">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
+      <p>Beginning ELL Practice Suite • Free, offline-ready, zero-login classroom tools</p>
+      <button onclick="toggleTeacherDrawer()" class="inline-flex items-center gap-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 font-bold">
+        <span>👩‍🏫</span>
+        <span>Teacher Customize &amp; Class Link</span>
+      </button>
+    </div>
+
+    <!-- Expandable Teacher Customizer Drawer -->
+    <div id="teacher-drawer" class="hidden border-t border-slate-200 bg-slate-50">
+      <div class="max-w-4xl mx-auto px-4 py-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">👩‍🏫 Create Custom Sentence Expansions &amp; Scrambles</h3>
+            <p class="text-xs text-slate-600 mt-0.5">
+              <strong>Tip for Sentence Expansions:</strong> Enter 4 progressive lines that grow the same root sentence (e.g., Line 1: Root → Line 2: +Adjective → Line 3: +Where → Line 4: +When/Why), or enter up to 6 standalone sentences.
+            </p>
+            <p class="text-xs text-slate-500 mt-1">Format per line: <code class="bg-white px-1.5 py-0.5 rounded border">emoji | Full English sentence. | Home-language meaning (optional)</code></p>
+          </div>
+          <button onclick="toggleTeacherDrawer()" class="text-xs font-bold text-slate-500 hover:text-slate-800">Close ✕</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Lesson Title</label>
+            <input id="teacher-set-title" type="text" placeholder="e.g., Expanding Sentences: Science Lab" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Target Level</label>
+            <select id="teacher-set-level" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold">
+              <option value="kids">Kids (Grades K–4)</option>
+              <option value="older">Older (Grades 5–Adult)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Progressive Expansion Sentences (One per line: Emoji | Sentence | Optional Meaning)</label>
+          <textarea id="teacher-sentences-input" rows="5" class="w-full rounded-2xl border border-slate-300 bg-white p-3 text-xs font-mono" placeholder="🌱 | We read books. | Leemos libros.&#10;📘 | We read fun story books. | Leemos libros de cuentos divertidos.&#10;📚 | We read fun story books in the library. | Leemos libros de cuentos divertidos en la biblioteca.&#10;🏫 | Every morning, we read fun story books in the library with our teacher. | Cada mañana, leemos libros de cuentos divertidos en la biblioteca con nuestra maestra."></textarea>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <button onclick="generateClassLink()" class="rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 text-xs font-extrabold shadow-sm">🔗 Generate &amp; Copy Class Link</button>
+          <input id="generated-link-output" type="text" readonly placeholder="Your custom ?c=... class link will appear here" class="flex-1 min-w-[220px] rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-600" />
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. PROGRESSIVE SENTENCE EXPANSION DATABASE (6 PATTERNS x 2 LEVELS)
+    // Each pattern grows a core root sentence across 4 steps:
+    //   Step 1: Core Root Sentence
+    //   Step 2: + Describing Word / Detail
+    //   Step 3: + Place / Time Detail
+    //   Step 4: + Full Expanded Complex Sentence
+    // Role codes: 'S' = Subject/Question, 'V' = Verb, 'O' = Object/Expansion
+    // `n: true` marks newly added expansion tiles at each step!
+    // =========================================================================
+    const RTL_LANGS = ['ar', 'prs', 'ps'];
+
+    const GRAMMAR_DATA = {
+      kids: [
+        {
+          id: 'svo',
+          icon: '🍎',
+          name: 'Subject + Verb Expansion',
+          tip: 'Start with WHO + ACTION (Root), then expand with WHAT kind, WHERE, and WHEN!',
+          sentences: [
+            {
+              e: '🍎',
+              stageLabel: '🌱 Step 1: Root Sentence',
+              stepNote: 'Start with the core root: Subject (I) + Verb (eat) + Object (an apple).',
+              tiles: [ { w: 'I', r: 'S' }, { w: 'eat', r: 'V' }, { w: 'an', r: 'O' }, { w: 'apple.', r: 'O' } ],
+              t: { es: 'Yo como una manzana.', ar: 'أنا آكل تفاحة.', zh: '我吃一个苹果。', uk: 'Я їм яблуко.', vi: 'Tôi ăn một quả táo.', prs: 'من یک سیب می‌خورم.', ps: 'زه یوه مڼه خورم.', fr: 'Je mange une pomme.', pt: 'Eu como uma maçã.', tl: 'Kumakain ako ng mansanas.', ko: '나는 사과를 먹어요.' }
+            },
+            {
+              e: '🍎',
+              stageLabel: '🌿 Step 2: + Describing Words',
+              stepNote: 'Keep the root ("I eat ... apple") and add describing words ("a crunchy red").',
+              tiles: [ { w: 'I', r: 'S' }, { w: 'eat', r: 'V' }, { w: 'a', r: 'O' }, { w: 'crunchy', r: 'O', n: true }, { w: 'red', r: 'O', n: true }, { w: 'apple.', r: 'O' } ],
+              t: { es: 'Yo como una manzana roja y crujiente.', ar: 'أنا آكل تفاحة حمراء مقرمشة.', zh: '我吃一个脆脆的红苹果。', uk: 'Я їм хрустке червоне яблуко.', vi: 'Tôi ăn một quả táo đỏ giòn.', prs: 'من یک سیب سرخ و ترد می‌خورم.', ps: 'زه یوه سره او کرپنده مڼه خورم.', fr: 'Je mange une pomme rouge et croquante.', pt: 'Eu como uma maçã vermelha e crocante.', tl: 'Kumakain ako ng malutong na pulang mansanas.', ko: '나는 아삭아삭한 빨간 사과를 먹어요.' }
+            },
+            {
+              e: '🍱',
+              stageLabel: '🌳 Step 3: + Where & When',
+              stepNote: 'Expand your sentence by adding WHERE and WHEN ("in the cafeteria at lunch").',
+              tiles: [ { w: 'I', r: 'S' }, { w: 'eat', r: 'V' }, { w: 'a', r: 'O' }, { w: 'crunchy', r: 'O' }, { w: 'red', r: 'O' }, { w: 'apple', r: 'O' }, { w: 'in the cafeteria', r: 'O', n: true }, { w: 'at lunch.', r: 'O', n: true } ],
+              t: { es: 'Como una manzana roja y crujiente en la cafetería en el almuerzo.', ar: 'آكل تفاحة حمراء مقرمشة في المقصف وقت الغداء.', zh: '午饭时我在食堂吃一个脆脆的红苹果。', uk: 'Я їм хрустке червоне яблуко в їдальні на обід.', vi: 'Tôi ăn một quả táo đỏ giòn ở căng tin vào bữa trưa.', prs: 'من در وقت نان چاشت در کافه‌تریا یک سیب سرخ و ترد می‌خورم.', ps: 'زه د غرمې ډوډۍ پر مهال په کافېټیریا کې یوه سره کرپنده مڼه خورم.', fr: 'Je mange une pomme rouge et croquante à la cantine au déjeuner.', pt: 'Eu como uma maçã vermelha e crocante no refeitório no almoço.', tl: 'Kumakain ako ng malutong na pulang mansanas sa kantina sa tanghalian.', ko: '나는 점심시간에 급식실에서 아삭한 빨간 사과를 먹어요.' }
+            },
+            {
+              e: '😋',
+              stageLabel: '🌟 Step 4: + Why (Full Expansion)',
+              stepNote: 'Complete the full expansion by adding WHY ("because I am hungry")!',
+              tiles: [ { w: 'I', r: 'S' }, { w: 'eat', r: 'V' }, { w: 'a', r: 'O' }, { w: 'crunchy', r: 'O' }, { w: 'red', r: 'O' }, { w: 'apple', r: 'O' }, { w: 'in the cafeteria', r: 'O' }, { w: 'at lunch', r: 'O' }, { w: 'because', r: 'O', n: true }, { w: 'I am hungry.', r: 'O', n: true } ],
+              t: { es: 'Como una manzana roja y crujiente en la cafetería en el almuerzo porque tengo hambre.', ar: 'آكل تفاحة حمراء مقرمشة في المقصف وقت الغداء لأنني جائع.', zh: '午饭时我在食堂吃一个脆脆的红苹果，因为我饿了。', uk: 'Я їм хрустке червоне яблуко в їдальні на обід, бо я голодний.', vi: 'Tôi ăn một quả táo đỏ giòn ở căng tin vào bữa trưa vì tôi đói.', prs: 'من در وقت نان چاشت در کافه‌تریا یک سیب سرخ و ترد می‌خورم چون گرسنه هستم.', ps: 'زه د غرمې ډوډۍ پر مهال په کافېټیریا کې یوه سره کرپنده مڼه خورم ځکه چې زه وږی یم.', fr: 'Je mange une pomme rouge et croquante à la cantine au déjeuner parce que j’ai faim.', pt: 'Eu como uma maçã vermelha e croquante no refeitório no almoço porque estou com fome.', tl: 'Kumakain ako ng malutong na pulang mansanas sa kantina sa tanghalian dahil gutom ako.', ko: '배가 고파서 점심시간에 급식실에서 아삭한 빨간 사과를 먹어요.' }
+            }
+          ],
+          remixes: [
+            {
+              e: '🍽️',
+              template: 'At lunch, I like to eat _______ because _______.',
+              prefix: 'At lunch, I like to eat',
+              suffix: '.',
+              chips: ['sweet bananas because they give me energy', 'warm rice because it is delicious', 'crunchy carrots because they are healthy', 'chicken soup because it keeps me warm'],
+              t: { es: 'En el almuerzo, me gusta comer _______ porque _______.', ar: 'في الغداء، أحب أن آكل _______ لأن _______.', zh: '午饭时，我喜欢吃_______，因为_______。', uk: 'На обід я люблю їсти _______, бо _______.', vi: 'Vào bữa trưa, tôi thích ăn _______ vì _______.', prs: 'در نان چاشت، من خوردن _______ را دوست دارم چون _______.', ps: 'د غرمې په ډوډۍ کې زه د _______ خوړل خوښوم ځکه چې _______.', fr: 'Au déjeuner, j’aime manger _______ parce que _______.', pt: 'No almoço, eu gosto de comer _______ porque _______.', tl: 'Sa tanghalian, gusto kong kumain ng _______ dahil _______.', ko: '점심에 _______ 때문에 _______ 먹는 것을 좋아해요.' }
+            },
+            {
+              e: '⚽',
+              template: 'After school, my friend plays _______.',
+              prefix: 'After school, my friend plays',
+              suffix: '.',
+              chips: ['soccer at the park with our classmates', 'basketball on the playground until four o’clock', 'tag outside because it is sunny', 'music on the piano at home'],
+              t: { es: 'Después de la escuela, mi amigo juega _______.', ar: 'بعد المدرسة، يلعب صديقي _______.', zh: '放学后，我的朋友玩_______。', uk: 'Після школи мій друг грає в _______.', vi: 'Sau giờ học, bạn của tôi chơi _______.', prs: 'بعد از مکتب، دوست من _______ بازی می‌کند.', ps: 'له ښوونځي وروسته، زما ملګری _______ لوبه کوي.', fr: 'Après l’école, mon ami joue _______.', pt: 'Depois da escola, meu amigo joga _______.', tl: 'Pagkatapos ng klase, naglalaro ang kaibigan ko ng _______.', ko: '방과 후에 내 친구는 _______을/를 해요.' }
+            }
+          ]
+        },
+        {
+          id: 'tobe',
+          icon: '😊',
+          name: 'To Be Expansion',
+          tip: 'Grow a "To Be" sentence by adding WHEN, WHERE, and WHO you are with!',
+          sentences: [
+            {
+              e: '😄',
+              stageLabel: '🌱 Step 1: Root Sentence',
+              stepNote: 'Start with the core root: Subject (I) + Verb (am) + Feeling (happy).',
+              tiles: [ { w: 'I', r: 'S' }, { w: 'am', r: 'V' }, { w: 'happy.', r: 'O' } ],
+              t: { es: 'Yo estoy feliz.', ar: 'أنا سعيد.', zh: '我很开心。', uk: 'Я щасливий.', vi: 'Tôi vui vẻ.', prs: 'من خوشحال هستم.', ps: 'زه خوشحاله یم.', fr: 'Je suis heureux.', pt: 'Eu estou feliz.', tl: 'Masaya ako.', ko: '나는 행복해요.' }
+            },
+            {
+              e: '🏫',
+              stageLabel: '🌿 Step 2: + Where',
+              stepNote: 'Keep the root ("I am happy") and expand with WHERE ("at my new school").',
+              tiles: [ { w: 'I', r: 'S' }, { w: 'am', r: 'V' }, { w: 'happy', r: 'O' }, { w: 'at', r: 'O', n: true }, { w: 'my new school.', r: 'O', n: true } ],
+              t: { es: 'Estoy feliz en mi nueva escuela.', ar: 'أنا سعيد في مدرستي الجديدة.', zh: '我在我的新学校很开心。', uk: 'Я щасливий у моїй новій школі.', vi: 'Tôi vui vẻ ở ngôi trường mới của mình.', prs: 'من در مکتب جدید خود خوشحال هستم.', ps: 'زه په خپل نوي ښوونځي کې خوشحاله یم.', fr: 'Je suis heureux dans ma nouvelle école.', pt: 'Eu estou feliz na minha nova escola.', tl: 'Masaya ako sa bago kong paaralan.', ko: '나는 새 학교에서 행복해요.' }
+            },
+            {
+              e: '🌅',
+              stageLabel: '🌳 Step 3: + When',
+              stepNote: 'Add WHEN at the beginning ("Every morning,") to expand the time detail.',
+              tiles: [ { w: 'Every morning,', r: 'O', n: true }, { w: 'I', r: 'S' }, { w: 'am', r: 'V' }, { w: 'happy', r: 'O' }, { w: 'at', r: 'O' }, { w: 'my new school.', r: 'O' } ],
+              t: { es: 'Cada mañana, estoy feliz en mi nueva escuela.', ar: 'كل صباح، أنا سعيد في مدرستي الجديدة.', zh: '每天早上，我在我的新学校都很开心。', uk: 'Щоранку я щасливий у моїй новій школі.', vi: 'Mỗi buổi sáng, tôi đều vui vẻ ở ngôi trường mới của mình.', prs: 'هر صبح، من در مکتب جدید خود خوشحال هستم.', ps: 'هر سهار، زه په خپل نوي ښوونځي کې خوشحاله یم.', fr: 'Chaque matin, je suis heureux dans ma nouvelle école.', pt: 'Todas as manhãs, eu estou feliz na minha nova escola.', tl: 'Tuwing umaga, masaya ako sa bago kong paaralan.', ko: '매일 아침 나는 새 학교에서 행복해요.' }
+            },
+            {
+              e: '👩‍🏫',
+              stageLabel: '🌟 Step 4: + Why (Full Expansion)',
+              stepNote: 'Finish expanding by telling WHY ("because my teacher and classmates are kind")!',
+              tiles: [ { w: 'Every morning,', r: 'O' }, { w: 'I', r: 'S' }, { w: 'am', r: 'V' }, { w: 'happy', r: 'O' }, { w: 'at', r: 'O' }, { w: 'my new school', r: 'O' }, { w: 'because', r: 'O', n: true }, { w: 'my teacher', r: 'S', n: true }, { w: 'is', r: 'V', n: true }, { w: 'kind.', r: 'O', n: true } ],
+              t: { es: 'Cada mañana, estoy feliz en mi nueva escuela porque mi maestra es amable.', ar: 'كل صباح، أنا سعيد في مدرستي الجديدة لأن معلمتي لطيفة.', zh: '每天早上，我在我的新学校很开心，因为我的老师很善良。', uk: 'Щоранку я щасливий у моїй новій школі, бо моя вчителька добра.', vi: 'Mỗi buổi sáng, tôi vui vẻ ở trường mới vì giáo viên của tôi rất tốt bụng.', prs: 'هر صبح، من در مکتب جدید خود خوشحال هستم چون معلمم مهربان است.', ps: 'هر سهار، زه په خپل نوي ښوونځي کې خوشحاله یم ځکه چې زما ښوونکې مهربانه ده.', fr: 'Chaque matin, je suis heureux dans ma nouvelle école parce que ma professeure est gentille.', pt: 'Todas as manhãs, estou feliz na minha nova escola porque minha professora é gentil.', tl: 'Tuwing umaga, masaya ako sa bago kong paaralan dahil mabait ang guro ko.', ko: '선생님이 친절하셔서 매일 아침 새 학교에서 행복해요.' }
+            }
+          ],
+          remixes: [
+            {
+              e: '🌟',
+              template: 'Today in class, I am _______.',
+              prefix: 'Today in class, I am',
+              suffix: '.',
+              chips: ['excited to learn new English words', 'ready to help my partner', 'proud of my hard work', 'feeling calm and focused'],
+              t: { es: 'Hoy en clase, estoy _______.', ar: 'اليوم في الصف، أنا _______.', zh: '今天在班上，我很_______。', uk: 'Сьогодні в класі я _______.', vi: 'Hôm nay trong lớp, tôi _______.', prs: 'امروز در صنف، من _______ هستم.', ps: 'نن په ټولګي کې، زه _______ یم.', fr: 'Aujourd’hui en classe, je suis _______.', pt: 'Hoje na aula, eu estou _______.', tl: 'Ngayon sa klase, _______ ako.', ko: '오늘 수업에서 나는 _______해요.' }
+            },
+            {
+              e: '👨‍👩‍👧‍👦',
+              template: 'My family is _______ because _______.',
+              prefix: 'My family is',
+              suffix: '.',
+              chips: ['very happy because we help each other', 'proud of me because I practice reading', 'kind because we share with neighbors', 'grateful because we are together'],
+              t: { es: 'Mi familia está _______ porque _______.', ar: 'عائلتي _______ لأن _______.', zh: '我的家人很_______，因为_______。', uk: 'Моя сім’я _______, бо _______.', vi: 'Gia đình tôi _______ vì _______.', prs: 'فامیل من _______ است چون _______.', ps: 'زما کورنۍ _______ ده ځکه چې _______.', fr: 'Ma famille est _______ parce que _______.', pt: 'Minha família é _______ porque _______.', tl: 'Ang pamilya ko ay _______ dahil _______.', ko: '_______ 때문에 우리 가족은 _______해요.' }
+            }
+          ]
+        },
+        {
+          id: 'questions',
+          icon: '❓',
+          name: 'Expanding Questions',
+          tip: 'Turn a short question into a polite, specific classroom question!',
+          sentences: [
+            {
+              e: '✏️',
+              stageLabel: '🌱 Step 1: Root Question',
+              stepNote: 'Start with the core root question: "Can I borrow a pencil?"',
+              tiles: [ { w: 'Can', r: 'S' }, { w: 'I', r: 'S' }, { w: 'borrow', r: 'V' }, { w: 'a', r: 'O' }, { w: 'pencil?', r: 'O' } ],
+              t: { es: '¿Puedo pedir prestado un lápiz?', ar: 'هل يمكنني استعارة قلم رصاص؟', zh: '我可以借一支铅笔吗？', uk: 'Чи можу я позичити олівець?', vi: 'Tôi có thể mượn một cây bút chì không?', prs: 'آیا می‌توانم یک پنسل قرض بگیرم؟', ps: 'ایا زه یو پنسل پور اخیستلی شم؟', fr: 'Puis-je emprunter un crayon ?', pt: 'Posso pegar um lápis emprestado?', tl: 'Maaari ba akong humiram ng lapis?', ko: '연필 좀 빌릴 수 있을까요?' }
+            },
+            {
+              e: '🙏',
+              stageLabel: '🌿 Step 2: + Polite Greeting',
+              stepNote: 'Expand the root question by adding a polite starter ("Excuse me," and "please").',
+              tiles: [ { w: 'Excuse me,', r: 'O', n: true }, { w: 'can', r: 'S' }, { w: 'I', r: 'S' }, { w: 'borrow', r: 'V' }, { w: 'a', r: 'O' }, { w: 'pencil', r: 'O' }, { w: 'please?', r: 'O', n: true } ],
+              t: { es: 'Disculpe, ¿puedo pedir prestado un lápiz, por favor?', ar: 'عذراً، هل يمكنني استعارة قلم رصاص من فضلك؟', zh: '打扰一下，请问我可以借一支铅笔吗？', uk: 'Вибачте, чи можу я позичити олівець, будь ласка?', vi: 'Xin lỗi, tôi có thể mượn một cây bút chì được không?', prs: 'ببخشید، لطفاً می‌توانم یک پنسل قرض بگیرم؟', ps: 'بښنه غواړم، مهرباني وکړئ زه یو پنسل پور اخیستلی شم؟', fr: 'Excusez-moi, puis-je emprunter un crayon s’il vous plaît ?', pt: 'Com licença, posso pegar um lápis emprestado, por favor?', tl: 'Paumanhin, maaari ba akong humiram ng lapis pakisuyo?', ko: '실례합니다, 연필 좀 빌릴 수 있을까요?' }
+            },
+            {
+              e: '🖍️',
+              stageLabel: '🌳 Step 3: + Specific Detail',
+              stepNote: 'Add describing words ("a sharp yellow") so the listener knows exactly what you need.',
+              tiles: [ { w: 'Excuse me,', r: 'O' }, { w: 'can', r: 'S' }, { w: 'I', r: 'S' }, { w: 'borrow', r: 'V' }, { w: 'a', r: 'O' }, { w: 'sharp', r: 'O', n: true }, { w: 'yellow', r: 'O', n: true }, { w: 'pencil', r: 'O' }, { w: 'please?', r: 'O' } ],
+              t: { es: 'Disculpe, ¿puedo pedir prestado un lápiz amarillo con punta, por favor?', ar: 'عذراً، هل يمكنني استعارة قلم رصاص أصفر مبري من فضلك؟', zh: '打扰一下，请问我可以借一支削尖的黄铅笔吗？', uk: 'Вибачте, чи можу я позичити гострий жовтий олівець, будь ласка?', vi: 'Xin lỗi, tôi có thể mượn một cây bút chì vàng đã gọt nhọn không?', prs: 'ببخشید، لطفاً می‌توانم یک پنسل زرد تراش شده قرض بگیرم؟', ps: 'بښنه غواړم، مهرباني وکړئ زه یو تېره ژېړ پنسل پور اخیستلی شم؟', fr: 'Excusez-moi, puis-je emprunter un crayon jaune taillé s’il vous plaît ?', pt: 'Com licença, posso pegar um lápis amarelo apontado, por favor?', tl: 'Paumanhin, maaari ba akong humiram ng matulis na dilaw na lapis pakisuyo?', ko: '실례합니다, 깎인 노란 연필 좀 빌릴 수 있을까요?' }
+            },
+            {
+              e: '📝',
+              stageLabel: '🌟 Step 4: + Purpose (Full Expansion)',
+              stepNote: 'Expand with WHY you need it ("for our writing lesson")!',
+              tiles: [ { w: 'Excuse me,', r: 'O' }, { w: 'can', r: 'S' }, { w: 'I', r: 'S' }, { w: 'borrow', r: 'V' }, { w: 'a', r: 'O' }, { w: 'sharp', r: 'O' }, { w: 'yellow', r: 'O' }, { w: 'pencil', r: 'O' }, { w: 'for our', r: 'O', n: true }, { w: 'writing lesson', r: 'O', n: true }, { w: 'please?', r: 'O' } ],
+              t: { es: 'Disculpe, ¿puedo pedir prestado un lápiz amarillo con punta para nuestra clase de escritura, por favor?', ar: 'عذراً، هل يمكنني استعارة قلم رصاص أصفر مبري لدرس الكتابة من فضلك؟', zh: '打扰一下，请问我可以借一支削尖的黄铅笔上写作课吗？', uk: 'Вибачте, чи можу я позичити гострий жовтий олівець для нашого уроку письма, будь ласка?', vi: 'Xin lỗi, tôi có thể mượn một cây bút chì vàng cho tiết tập viết được không?', prs: 'ببخشید، لطفاً می‌توانم یک پنسل زرد تراش شده برای درس نوشتن قرض بگیرم؟', ps: 'بښنه غواړم، مهرباني وکړئ زه د لیکلو درس لپاره یو تېره ژېړ پنسل پور اخیستلی شم؟', fr: 'Excusez-moi, puis-je emprunter un crayon jaune taillé pour notre leçon d’écriture s’il vous plaît ?', pt: 'Com licença, posso pegar um lápis amarelo apontado para nossa aula de escrita, por favor?', tl: 'Paumanhin, maaari ba akong humiram ng dilaw na lapis para sa aralin sa pagsulat pakisuyo?', ko: '실례합니다, 쓰기 수업을 위해 깎인 노란 연필 좀 빌릴 수 있을까요?' }
+            }
+          ],
+          remixes: [
+            {
+              e: '🙋',
+              template: 'Excuse me, can you help me _______?',
+              prefix: 'Excuse me, can you help me',
+              suffix: '?',
+              chips: ['find my classroom on the second floor', 'read this new English word', 'open my lunchbox in the cafeteria', 'spell this word in my notebook'],
+              t: { es: 'Disculpe, ¿puede ayudarme a _______?', ar: 'عذراً، هل يمكنك مساعدتي في _______؟', zh: '打扰一下，你能帮我_______吗？', uk: 'Вибачте, чи можете ви допомогти мені _______?', vi: 'Xin lỗi, bạn có thể giúp tôi _______ không?', prs: 'ببخشید، آیا می‌توانید مرا در _______ کمک کنید؟', ps: 'بښنه غواړم، ایا تاسو زما سره په _______ کې مرسته کولی شئ؟', fr: 'Excusez-moi, pouvez-vous m’aider à _______ ?', pt: 'Com licença, você pode me ajudar a _______?', tl: 'Paumanhin, maaari mo ba akong tulungang _______?', ko: '실례합니다, _______하는 것을 도와줄 수 있나요?' }
+            },
+            {
+              e: '🗺️',
+              template: 'Could you tell me where the _______ is?',
+              prefix: 'Could you tell me where the',
+              suffix: ' is?',
+              chips: ['school library', 'main office', 'nurse’s room', 'cafeteria'],
+              t: { es: '¿Podría decirme dónde está _______?', ar: 'هل يمكنك إخباري أين يقع _______؟', zh: '你能告诉我_______在哪里吗？', uk: 'Чи не могли б ви сказати, де знаходиться _______?', vi: 'Bạn có thể cho tôi biết _______ ở đâu không?', prs: 'آیا می‌توانید بگویید _______ در کجا است؟', ps: 'ایا تاسو راته ویلی شئ چې _______ چیرته دی؟', fr: 'Pourriez-vous me dire où se trouve _______ ?', pt: 'Você poderia me dizer onde fica _______?', tl: 'Maaari mo bang sabihin sa akin kung nasaan ang _______?', ko: '_______이/가 어디에 있는지 알려주실 수 있나요?' }
+            }
+          ]
+        },
+        {
+          id: 'prepositions',
+          icon: '📦',
+          name: 'Prepositions Expansion',
+          tip: 'Grow a location sentence by describing the object and adding a second place clue!',
+          sentences: [
+            {
+              e: '📘',
+              stageLabel: '🌱 Step 1: Root Sentence',
+              stepNote: 'Start with the core root: "The book is in my backpack."',
+              tiles: [ { w: 'The', r: 'S' }, { w: 'book', r: 'S' }, { w: 'is', r: 'V' }, { w: 'in', r: 'O' }, { w: 'my', r: 'O' }, { w: 'backpack.', r: 'O' } ],
+              t: { es: 'El libro está en mi mochila.', ar: 'الكتاب في حقيبتي.', zh: '书在我的书包里。', uk: 'Книга в моєму рюкзаку.', vi: 'Quyển sách ở trong ba lô của tôi.', prs: 'کتاب در بکس من است.', ps: 'کتاب زما په بکس کې دی.', fr: 'Le livre est dans mon sac à dos.', pt: 'O livro está na minha mochila.', tl: 'Ang libro ay nasa bag ko.', ko: '책이 내 책가방 안에 있어요.' }
+            },
+            {
+              e: '📚',
+              stageLabel: '🌿 Step 2: + Describing Words',
+              stepNote: 'Expand both nouns with describing words ("library" and "blue").',
+              tiles: [ { w: 'The', r: 'S' }, { w: 'library', r: 'S', n: true }, { w: 'book', r: 'S' }, { w: 'is', r: 'V' }, { w: 'in', r: 'O' }, { w: 'my', r: 'O' }, { w: 'blue', r: 'O', n: true }, { w: 'backpack.', r: 'O' } ],
+              t: { es: 'El libro de la biblioteca está en mi mochila azul.', ar: 'كتاب المكتبة في حقيبتي الزرقاء.', zh: '图书馆的书在我的蓝色书包里。', uk: 'Бібліотечна книга в моєму синьому рюкзаку.', vi: 'Quyển sách thư viện ở trong chiếc ba lô màu xanh của tôi.', prs: 'کتاب کتابخانه در بکس آبی من است.', ps: 'د کتابتون کتاب زما په آبي بکس کې دی.', fr: 'Le livre de la bibliothèque est dans mon sac à dos bleu.', pt: 'O livro da biblioteca está na minha mochila azul.', tl: 'Ang libro mula sa aklatan ay nasa asul kong bag.', ko: '도서관 책이 내 파란 책가방 안에 있어요.' }
+            },
+            {
+              e: '🪑',
+              stageLabel: '🌳 Step 3: + Second Location',
+              stepNote: 'Add a second preposition phrase ("next to my desk") to give an exact spot.',
+              tiles: [ { w: 'The', r: 'S' }, { w: 'library', r: 'S' }, { w: 'book', r: 'S' }, { w: 'is', r: 'V' }, { w: 'in', r: 'O' }, { w: 'my', r: 'O' }, { w: 'blue', r: 'O' }, { w: 'backpack', r: 'O' }, { w: 'next to', r: 'O', n: true }, { w: 'my desk.', r: 'O', n: true } ],
+              t: { es: 'El libro de la biblioteca está en mi mochila azul al lado de mi escritorio.', ar: 'كتاب المكتبة في حقيبتي الزرقاء بجانب مكتبي.', zh: '图书馆的书在我课桌旁边的蓝色书包里。', uk: 'Бібліотечна книга в моєму синьому рюкзаку поруч із моєю партою.', vi: 'Quyển sách thư viện ở trong ba lô xanh cạnh bàn học của tôi.', prs: 'کتاب کتابخانه در بکس آبی من در پهلوی میزم است.', ps: 'د کتابتون کتاب زما په آبي بکس کې زما د میز تر څنګ دی.', fr: 'Le livre de la bibliothèque est dans mon sac à dos bleu à côté de mon bureau.', pt: 'O livro da biblioteca está na minha mochila azul ao lado da minha carteira.', tl: 'Ang libro sa aklatan ay nasa asul kong bag sa tabi ng mesa ko.', ko: '도서관 책이 내 책상 옆 파란 책가방 안에 있어요.' }
+            },
+            {
+              e: '🏫',
+              stageLabel: '🌟 Step 4: + Room Detail (Full Expansion)',
+              stepNote: 'Complete the full expansion by adding the room ("in Room 12")!',
+              tiles: [ { w: 'The', r: 'S' }, { w: 'library', r: 'S' }, { w: 'book', r: 'S' }, { w: 'is', r: 'V' }, { w: 'in', r: 'O' }, { w: 'my', r: 'O' }, { w: 'blue', r: 'O' }, { w: 'backpack', r: 'O' }, { w: 'next to', r: 'O' }, { w: 'my desk', r: 'O' }, { w: 'in', r: 'O', n: true }, { w: 'Room 12.', r: 'O', n: true } ],
+              t: { es: 'El libro de la biblioteca está en mi mochila azul al lado de mi escritorio en el salón 12.', ar: 'كتاب المكتبة في حقيبتي الزرقاء بجانب مكتبي في الغرفة 12.', zh: '图书馆的书在12号教室我课桌旁边的蓝色书包里。', uk: 'Бібліотечна книга в моєму синьому рюкзаку поруч із моєю партою в кабінеті 12.', vi: 'Quyển sách thư viện ở trong ba lô xanh cạnh bàn học của tôi ở phòng 12.', prs: 'کتاب کتابخانه در بکس آبی من در پهلوی میزم در صنف ۱۲ است.', ps: 'د کتابتون کتاب زما په آبي بکس کې زما د میز تر څنګ په ۱۲مه خونه کې دی.', fr: 'Le livre de la bibliothèque est dans mon sac à dos bleu à côté de mon bureau dans la salle 12.', pt: 'O livro da biblioteca está na minha mochila azul ao lado da minha carteira na sala 12.', tl: 'Ang libro sa aklatan ay nasa asul kong bag sa tabi ng mesa ko sa Room 12.', ko: '도서관 책이 12호실 내 책상 옆 파란 책가방 안에 있어요.' }
+            }
+          ],
+          remixes: [
+            {
+              e: '✏️',
+              template: 'My yellow pencil is _______ in the classroom.',
+              prefix: 'My yellow pencil is',
+              suffix: ' in the classroom.',
+              chips: ['on top of my green notebook', 'inside my pencil box', 'under my wooden chair', 'next to the dictionary'],
+              t: { es: 'Mi lápiz amarillo está _______ en el salón.', ar: 'قلمي الأصفر _______ في الصف.', zh: '我的黄铅笔在教室里_______。', uk: 'Мій жовтий олівець _______ у класі.', vi: 'Bút chì vàng của tôi ở _______ trong lớp học.', prs: 'پنسل زرد من در صنف _______ است.', ps: 'زما ژېړ پنسل په ټولګي کې _______ دی.', fr: 'Mon crayon jaune est _______ dans la classe.', pt: 'Meu lápis amarelo está _______ na sala de aula.', tl: 'Ang dilaw kong lapis ay nasa _______ sa silid-aralan.', ko: '내 노란 연필은 교실 _______에 있어요.' }
+            },
+            {
+              e: '🏫',
+              template: 'During reading time, I sit _______.',
+              prefix: 'During reading time, I sit',
+              suffix: '.',
+              chips: ['on the soft rug near the bookshelf', 'next to my reading partner', 'at the round table by the window', 'in the quiet corner of the library'],
+              t: { es: 'Durante la hora de lectura, me siento _______.', ar: 'خلال وقت القراءة، أجلس _______.', zh: '在阅读时间，我坐在_______。', uk: 'Під час читання я сиджу _______.', vi: 'Trong giờ đọc sách, tôi ngồi _______.', prs: 'در وقت کتابخوانی، من _______ می‌نشینم.', ps: 'د لوستلو پر مهال، زه _______ کېنم.', fr: 'Pendant l’heure de lecture, je m’assieds _______.', pt: 'Durante a hora da leitura, eu sento _______.', tl: 'Sa oras ng pagbabasa, umuupo ako _______.', ko: '독서 시간에 나는 _______에 앉아요.' }
+            }
+          ]
+        },
+        {
+          id: 'past',
+          icon: '⏪',
+          name: 'Past Tense Expansion',
+          tip: 'Grow a past-tense story sentence by adding WHO, WHERE, WHEN, and WHAT you did!',
+          sentences: [
+            {
+              e: '🚶',
+              stageLabel: '🌱 Step 1: Root Sentence',
+              stepNote: 'Start with the core root: "We walked to the park."',
+              tiles: [ { w: 'We', r: 'S' }, { w: 'walked', r: 'V' }, { w: 'to', r: 'O' }, { w: 'the', r: 'O' }, { w: 'park.', r: 'O' } ],
+              t: { es: 'Caminamos al parque.', ar: 'مشينا إلى الحديقة.', zh: '我们步行去了公园。', uk: 'Ми пішли до парку.', vi: 'Chúng tôi đã đi bộ đến công viên.', prs: 'ما به پارک پیاده رفتیم.', ps: 'موږ پارک ته پلي لاړو.', fr: 'Nous avons marché jusqu’au parc.', pt: 'Nós caminhamos até o parque.', tl: 'Naglakad kami papunta sa parke.', ko: '우리는 공원까지 걸어갔어요.' }
+            },
+            {
+              e: '📅',
+              stageLabel: '🌿 Step 2: + When',
+              stepNote: 'Add WHEN at the start ("Yesterday afternoon,") to set the time.',
+              tiles: [ { w: 'Yesterday afternoon,', r: 'O', n: true }, { w: 'we', r: 'S' }, { w: 'walked', r: 'V' }, { w: 'to', r: 'O' }, { w: 'the', r: 'O' }, { w: 'sunny', r: 'O', n: true }, { w: 'park.', r: 'O' } ],
+              t: { es: 'Ayer por la tarde, caminamos al parque soleado.', ar: 'بعد ظهر أمس، مشينا إلى الحديقة المشمسة.', zh: '昨天下午，我们步行去了阳光明媚的公园。', uk: 'Вчора вдень ми пішли до сонячного парку.', vi: 'Chiều hôm qua, chúng tôi đã đi bộ đến công viên đầy nắng.', prs: 'بعد از ظهر دیروز، ما به پارک آفتابی پیاده رفتیم.', ps: 'پرون ماسپښین، موږ لمرین پارک ته پلي لاړو.', fr: 'Hier après-midi, nous avons marché jusqu’au parc ensoleillé.', pt: 'Ontem à tarde, caminhamos até o parque ensolarado.', tl: 'Kahapon ng hapon, naglakad kami papunta sa maaraw na parke.', ko: '어제 오후에 우리는 햇살 가득한 공원까지 걸어갔어요.' }
+            },
+            {
+              e: '👨‍👩‍👧‍👦',
+              stageLabel: '🌳 Step 3: + Who With',
+              stepNote: 'Expand with WHO joined you ("with my family").',
+              tiles: [ { w: 'Yesterday afternoon,', r: 'O' }, { w: 'we', r: 'S' }, { w: 'walked', r: 'V' }, { w: 'to', r: 'O' }, { w: 'the', r: 'O' }, { w: 'sunny', r: 'O' }, { w: 'park', r: 'O' }, { w: 'with', r: 'O', n: true }, { w: 'my family.', r: 'O', n: true } ],
+              t: { es: 'Ayer por la tarde, caminamos al parque soleado con mi familia.', ar: 'بعد ظهر أمس، مشينا إلى الحديقة المشمسة مع عائلتي.', zh: '昨天下午，我和家人一起步行去了阳光明媚的公园。', uk: 'Вчора вдень ми пішли до сонячного парку з моєю родиною.', vi: 'Chiều hôm qua, chúng tôi đã đi bộ đến công viên đầy nắng cùng gia đình tôi.', prs: 'بعد از ظهر دیروز، ما همراه فامیل من به پارک آفتابی پیاده رفتیم.', ps: 'پرون ماسپښین، موږ زما له کورنۍ سره لمرین پارک ته پلي لاړو.', fr: 'Hier après-midi, nous avons marché jusqu’au parc ensoleillé avec ma famille.', pt: 'Ontem à tarde, caminhamos até o parque ensolarado com minha família.', tl: 'Kahapon ng hapon, naglakad kami papunta sa maaraw na parke kasama ang pamilya ko.', ko: '어제 오후에 우리는 가족과 함께 햇살 가득한 공원까지 걸어갔어요.' }
+            },
+            {
+              e: '🛝',
+              stageLabel: '🌟 Step 4: + Second Action (Full Expansion)',
+              stepNote: 'Connect a second past action ("and played on the swings")!',
+              tiles: [ { w: 'Yesterday afternoon,', r: 'O' }, { w: 'we', r: 'S' }, { w: 'walked', r: 'V' }, { w: 'to', r: 'O' }, { w: 'the', r: 'O' }, { w: 'sunny', r: 'O' }, { w: 'park', r: 'O' }, { w: 'with', r: 'O' }, { w: 'my family', r: 'O' }, { w: 'and', r: 'O', n: true }, { w: 'played', r: 'V', n: true }, { w: 'on the swings.', r: 'O', n: true } ],
+              t: { es: 'Ayer por la tarde, caminamos al parque soleado con mi familia y jugamos en los columpios.', ar: 'بعد ظهر أمس، مشينا إلى الحديقة المشمسة مع عائلتي ولعبنا على الأراجيح.', zh: '昨天下午，我和家人一起步行去了阳光明媚的公园，还在秋千上玩了。', uk: 'Вчора вдень ми пішли до сонячного парку з моєю родиною і гралися на гойдалках.', vi: 'Chiều hôm qua, chúng tôi đã đi bộ đến công viên đầy nắng cùng gia đình và chơi xích đu.', prs: 'بعد از ظهر دیروز، ما همراه فامیل به پارک آفتابی پیاده رفتیم و در تاب بازی کردیم.', ps: 'پرون ماسپښین، موږ له کورنۍ سره لمرین پارک ته پلي لاړو او په ټالونو کې مو لوبې وکړې.', fr: 'Hier après-midi, nous avons marché jusqu’au parc ensoleillé avec ma famille et joué sur les balançoires.', pt: 'Ontem à tarde, caminhamos até o parque ensolarado com minha família e brincamos nos balanços.', tl: 'Kahapon ng hapon, naglakad kami sa parke kasama ang pamilya ko at naglaro sa duyan.', ko: '어제 오후에 우리는 가족과 함께 햇살 가득한 공원에 걸어가서 그네를 탔어요.' }
+            }
+          ],
+          remixes: [
+            {
+              e: '📅',
+              template: 'Yesterday in school, I _______ and _______.',
+              prefix: 'Yesterday in school, I',
+              suffix: '.',
+              chips: ['read a fun story and drew a picture', 'learned new words and helped my partner', 'practiced spelling and earned three stars', 'ate lunch with friends and played at recess'],
+              t: { es: 'Ayer en la escuela, yo _______ y _______.', ar: 'بالأمس في المدرسة، أنا _______ و _______.', zh: '昨天在学校，我_______并_______。', uk: 'Вчора в школі я _______ і _______.', vi: 'Hôm qua ở trường, tôi đã _______ và _______.', prs: 'دیروز در مکتب، من _______ و _______.', ps: 'پرون په ښوونځي کې، ما _______ او _______.', fr: 'Hier à l’école, j’ai _______ et _______.', pt: 'Ontem na escola, eu _______ e _______.', tl: 'Kahapon sa paaralan, _______ ako at _______.', ko: '어제 학교에서 나는 _______하고 _______했어요.' }
+            },
+            {
+              e: '🏡',
+              template: 'Last weekend, my family _______ because _______.',
+              prefix: 'Last weekend, my family',
+              suffix: '.',
+              chips: ['visited the library because we love books', 'stayed inside because it was raining', 'walked to the store because we needed fruit', 'cooked dinner together because it was fun'],
+              t: { es: 'El fin de semana pasado, mi familia _______ porque _______.', ar: 'في عطلة نهاية الأسبوع الماضية، عائلتي _______ لأن _______.', zh: '上周末，我的家人_______，因为_______。', uk: 'Минулих вихідних моя сім’я _______, бо _______.', vi: 'Cuối tuần trước, gia đình tôi đã _______ vì _______.', prs: 'آخر هفته گذشته، فامیل من _______ چون _______.', ps: 'تېره اونۍ پای کې، زما کورنۍ _______ ځکه چې _______.', fr: 'Le week-end dernier, ma famille _______ parce que _______.', pt: 'No fim de semana passado, minha família _______ porque _______.', tl: 'Noong nakaraang linggo, ang pamilya ko ay _______ dahil _______.', ko: '지난 주말에 _______ 때문에 우리 가족은 _______했어요.' }
+            }
+          ]
+        },
+        {
+          id: 'because',
+          icon: '💡',
+          name: 'Needs & Reasons Expansion',
+          tip: 'Expand a basic need sentence with describing words, WHEN, and a "because" reason!',
+          sentences: [
+            {
+              e: '🧥',
+              stageLabel: '🌱 Step 1: Root Sentence',
+              stepNote: 'Start with the core root: "I wear a coat."',
+              tiles: [ { w: 'I', r: 'S' }, { w: 'wear', r: 'V' }, { w: 'a', r: 'O' }, { w: 'coat.', r: 'O' } ],
+              t: { es: 'Yo uso un abrigo.', ar: 'أنا أرتدي معطفاً.', zh: '我穿一件外套。', uk: 'Я одягаю пальто.', vi: 'Tôi mặc một chiếc áo khoác.', prs: 'من یک کرتی می‌پوشم.', ps: 'زه یو کوټ اغوندم.', fr: 'Je porte un manteau.', pt: 'Eu uso um casaco.', tl: 'Nagsusuot ako ng dyaket.', ko: '나는 코트를 입어요.' }
+            },
+            {
+              e: '🧣',
+              stageLabel: '🌿 Step 2: + Describing Word',
+              stepNote: 'Add a describing word ("warm winter") to expand the object.',
+              tiles: [ { w: 'I', r: 'S' }, { w: 'wear', r: 'V' }, { w: 'a', r: 'O' }, { w: 'warm', r: 'O', n: true }, { w: 'winter', r: 'O', n: true }, { w: 'coat.', r: 'O' } ],
+              t: { es: 'Yo uso un abrigo cálido de invierno.', ar: 'أنا أرتدي معطفاً شتوياً دافئاً.', zh: '我穿一件暖和的冬衣。', uk: 'Я одягаю тепле зимове пальто.', vi: 'Tôi mặc một chiếc áo khoác mùa đông ấm áp.', prs: 'من یک کرتی گرم زمستانی می‌پوشم.', ps: 'زه یو ګرم ژمنی کوټ اغوندم.', fr: 'Je porte un manteau d’hiver chaud.', pt: 'Eu uso um casaco quente de inverno.', tl: 'Nagsusuot ako ng mainit na pang-taglamig na dyaket.', ko: '나는 따뜻한 겨울 코트를 입어요.' }
+            },
+            {
+              e: '❄️',
+              stageLabel: '🌳 Step 3: + Reason (because)',
+              stepNote: 'Expand with "because" to explain WHY ("because it is cold outside").',
+              tiles: [ { w: 'I', r: 'S' }, { w: 'wear', r: 'V' }, { w: 'a', r: 'O' }, { w: 'warm', r: 'O' }, { w: 'winter', r: 'O' }, { w: 'coat', r: 'O' }, { w: 'because', r: 'O', n: true }, { w: 'it is cold', r: 'O', n: true }, { w: 'outside.', r: 'O', n: true } ],
+              t: { es: 'Uso un abrigo cálido de invierno porque hace frío afuera.', ar: 'أرتدي معطفاً شتوياً دافئاً لأن الجو بارد في الخارج.', zh: '我穿一件暖和的冬衣，因为外面很冷。', uk: 'Я одягаю тепле зимове пальто, бо надворі холодно.', vi: 'Tôi mặc áo khoác mùa đông ấm áp vì bên ngoài trời lạnh.', prs: 'من یک کرتی گرم زمستانی می‌پوشم چون بیرون هوا سرد است.', ps: 'زه یو ګرم ژمنی کوټ اغوندم ځکه چې بهر هوا سړه ده.', fr: 'Je porte un manteau d’hiver chaud parce qu’il fait froid dehors.', pt: 'Eu uso um casaco quente de inverno porque está frio lá fora.', tl: 'Nagsusuot ako ng mainit na dyaket dahil malamig sa labas.', ko: '밖이 추워서 따뜻한 겨울 코트를 입어요.' }
+            },
+            {
+              e: '🚌',
+              stageLabel: '🌟 Step 4: + When (Full Expansion)',
+              stepNote: 'Complete the full expansion by adding WHEN ("Before walking to the bus,")!',
+              tiles: [ { w: 'Before', r: 'O', n: true }, { w: 'walking to the bus,', r: 'O', n: true }, { w: 'I', r: 'S' }, { w: 'wear', r: 'V' }, { w: 'a', r: 'O' }, { w: 'warm', r: 'O' }, { w: 'winter', r: 'O' }, { w: 'coat', r: 'O' }, { w: 'because', r: 'O' }, { w: 'it is cold', r: 'O' }, { w: 'outside.', r: 'O' } ],
+              t: { es: 'Antes de caminar al autobús, uso un abrigo cálido de invierno porque hace frío afuera.', ar: 'قبل المشي إلى الحافلة، أرتدي معطفاً شتوياً دافئاً لأن الجو بارد في الخارج.', zh: '在走去校车之前，我穿一件暖和的冬衣，因为外面很冷。', uk: 'Перед тим як іти до автобуса, я одягаю тепле зимове пальто, бо надворі холодно.', vi: 'Trước khi đi bộ ra xe buýt, tôi mặc áo khoác mùa đông ấm áp vì bên ngoài trời lạnh.', prs: 'پیش از پیاده رفتن به طرف بس، من یک کرتی گرم زمستانی می‌پوشم چون بیرون هوا سرد است.', ps: 'بس ته له تګ مخکې، زه یو ګرم ژمنی کوټ اغوندم ځکه چې بهر هوا سړه ده.', fr: 'Avant de marcher jusqu’au bus, je porte un manteau d’hiver chaud parce qu’il fait froid dehors.', pt: 'Antes de caminhar até o ônibus, eu uso um casaco quente de inverno porque está frio lá fora.', tl: 'Bago maglakad papunta sa bus, nagsusuot ako ng mainit na dyaket dahil malamig sa labas.', ko: '버스를 타러 걸어가기 전에, 밖이 추워서 따뜻한 겨울 코트를 입어요.' }
+            }
+          ],
+          remixes: [
+            {
+              e: '🏫',
+              template: 'I like coming to school because _______ and _______.',
+              prefix: 'I like coming to school because',
+              suffix: '.',
+              chips: ['I learn new things and see my friends', 'my teacher is helpful and we read fun books', 'we practice English and play games at recess', 'everyone is kind and I feel safe'],
+              t: { es: 'Me gusta venir a la escuela porque _______ y _______.', ar: 'أحب المجيء إلى المدرسة لأن _______ و _______.', zh: '我喜欢来学校，因为_______和_______。', uk: 'Мені подобається приходити до школи, бо _______ і _______.', vi: 'Tôi thích đến trường vì _______ và _______.', prs: 'من آمدن به مکتب را دوست دارم چون _______ و _______.', ps: 'زه ښوونځي ته راتګ خوښوم ځکه چې _______ او _______.', fr: 'J’aime venir à l’école parce que _______ et _______.', pt: 'Eu gosto de vir para a escola porque _______ e _______.', tl: 'Gusto kong pumasok sa paaralan dahil _______ at _______.', ko: '_______하고 _______해서 학교에 오는 것이 좋아요.' }
+            },
+            {
+              e: '💧',
+              template: 'After recess, I drink cold water because _______.',
+              prefix: 'After recess, I drink cold water because',
+              suffix: '.',
+              chips: ['I ran fast and feel thirsty', 'the weather is hot and sunny', 'water keeps my body healthy', 'we played soccer on the field'],
+              t: { es: 'Después del recreo, bebo agua fría porque _______.', ar: 'بعد الاستراحة، أشرب الماء البارد لأن _______.', zh: '课间休息后，我喝冷水，因为_______。', uk: 'Після перерви я п’ю холодну воду, бо _______.', vi: 'Sau giờ ra chơi, tôi uống nước lạnh vì _______.', prs: 'بعد از تفریح، من آب سرد می‌نوشم چون _______.', ps: 'له تفریح وروسته، زه سړې اوبه څښم ځکه چې _______.', fr: 'Après la récréation, je bois de l’eau froide parce que _______.', pt: 'Depois do recreio, eu bebo água fria porque _______.', tl: 'Pagkatapos ng recess, umiinom ako ng malamig na tubig dahil _______.', ko: '쉬는 시간 후에 _______ 때문에 시원한 물을 마셔요.' }
+            }
+          ]
+        }
+      ],
+      older: [
+        {
+          id: 'svo',
+          icon: '🎓',
+          name: 'Academic SVO Expansion',
+          tip: 'Expand an academic root sentence with specific modifiers, time, and purpose!',
+          sentences: [
+            {
+              e: '🗓️',
+              stageLabel: '🌱 Step 1: Root Sentence',
+              stepNote: 'Start with the core root: "Students check their schedule."',
+              tiles: [ { w: 'Students', r: 'S' }, { w: 'check', r: 'V' }, { w: 'their', r: 'O' }, { w: 'schedule.', r: 'O' } ],
+              t: { es: 'Los estudiantes revisan su horario.', ar: 'يتحقق الطلاب من جدولهم.', zh: '学生们查看他们的课程表。', uk: 'Учні перевіряють свій розклад.', vi: 'Học sinh kiểm tra thời khóa biểu của mình.', prs: 'شاگردان تقسیم اوقات خود را چک می‌کنند.', ps: 'زده کوونکي خپل مهالویش ګوري.', fr: 'Les élèves vérifient leur emploi du temps.', pt: 'Os alunos verificam seu horário.', tl: 'Sinusuri ng mga mag-aaral ang kanilang iskedyul.', ko: '학생들이 시간표를 확인해요.' }
+            },
+            {
+              e: '💻',
+              stageLabel: '🌿 Step 2: + Modifiers & How',
+              stepNote: 'Expand with describing words ("New" and "online class").',
+              tiles: [ { w: 'New', r: 'S', n: true }, { w: 'students', r: 'S' }, { w: 'check', r: 'V' }, { w: 'their', r: 'O' }, { w: 'online', r: 'O', n: true }, { w: 'class', r: 'O', n: true }, { w: 'schedule.', r: 'O' } ],
+              t: { es: 'Los estudiantes nuevos revisan su horario de clases en línea.', ar: 'يتحقق الطلاب الجدد من جدول حصصهم عبر الإنترنت.', zh: '新生们查看他们的在线课程表。', uk: 'Нові учні перевіряють свій онлайн-розклад занять.', vi: 'Học sinh mới kiểm tra thời khóa biểu trực tuyến của mình.', prs: 'شاگردان جدید تقسیم اوقات درسی آنلاین خود را چک می‌کنند.', ps: 'نوي زده کوونکي خپل آنلاین درسي مهالویش ګوري.', fr: 'Les nouveaux élèves vérifient leur emploi du temps en ligne.', pt: 'Os novos alunos verificam seu horário de aulas online.', tl: 'Sinusuri ng mga bagong mag-aaral ang kanilang online na iskedyul ng klase.', ko: '신입생들이 온라인 수업 시간표를 확인해요.' }
+            },
+            {
+              e: '🌅',
+              stageLabel: '🌳 Step 3: + When',
+              stepNote: 'Add WHEN at the beginning ("Before first period begins,") to anchor the time.',
+              tiles: [ { w: 'Before', r: 'O', n: true }, { w: 'first period begins,', r: 'O', n: true }, { w: 'new', r: 'S' }, { w: 'students', r: 'S' }, { w: 'check', r: 'V' }, { w: 'their', r: 'O' }, { w: 'online', r: 'O' }, { w: 'class', r: 'O' }, { w: 'schedule.', r: 'O' } ],
+              t: { es: 'Antes de que comience el primer período, los estudiantes nuevos revisan su horario de clases en línea.', ar: 'قبل أن تبدأ الحصة الأولى، يتحقق الطلاب الجدد من جدول حصصهم عبر الإنترنت.', zh: '在第一节课开始前，新生们查看他们的在线课程表。', uk: 'Перед початком першого уроку нові учні перевіряють свій онлайн-розклад занять.', vi: 'Trước khi tiết đầu tiên bắt đầu, học sinh mới kiểm tra thời khóa biểu trực tuyến.', prs: 'پیش از شروع ساعت اول درسی، شاگردان جدید تقسیم اوقات آنلاین خود را چک می‌کنند.', ps: 'د لومړي درسي ساعت له پیل مخکې، نوي زده کوونکي خپل آنلاین درسي مهالویش ګوري.', fr: 'Avant le début du premier cours, les nouveaux élèves vérifient leur emploi du temps en ligne.', pt: 'Antes do início do primeiro período, os novos alunos verificam seu horário de aulas online.', tl: 'Bago magsimula ang unang klase, sinusuri ng mga bagong mag-aaral ang kanilang online na iskedyul.', ko: '1교시가 시작되기 전에, 신입생들이 온라인 수업 시간표를 확인해요.' }
+            },
+            {
+              e: '🚪',
+              stageLabel: '🌟 Step 4: + Purpose (Full Expansion)',
+              stepNote: 'Finish the full expansion by adding WHY ("to find the right classroom")!',
+              tiles: [ { w: 'Before', r: 'O' }, { w: 'first period begins,', r: 'O' }, { w: 'new', r: 'S' }, { w: 'students', r: 'S' }, { w: 'check', r: 'V' }, { w: 'their', r: 'O' }, { w: 'online', r: 'O' }, { w: 'class', r: 'O' }, { w: 'schedule', r: 'O' }, { w: 'to find', r: 'O', n: true }, { w: 'the right classroom.', r: 'O', n: true } ],
+              t: { es: 'Antes de que comience el primer período, los estudiantes nuevos revisan su horario en línea para encontrar el salón correcto.', ar: 'قبل أن تبدأ الحصة الأولى، يتحقق الطلاب الجدد من جدولهم عبر الإنترنت للعثور على الفصل الصحيح.', zh: '在第一节课开始前，新生们查看他们的在线课程表以找到正确的教室。', uk: 'Перед початком першого уроку нові учні перевіряють свій онлайн-розклад, щоб знайти потрібний кабінет.', vi: 'Trước khi tiết đầu tiên bắt đầu, học sinh mới kiểm tra thời khóa biểu trực tuyến để tìm đúng phòng học.', prs: 'پیش از شروع ساعت اول، شاگردان جدید تقسیم اوقات آنلاین خود را چک می‌کنند تا صنف درست را پیدا کنند.', ps: 'د لومړي ساعت له پیل مخکې، نوي زده کوونکي خپل آنلاین مهالویش ګوري ترڅو سم ټولګی ومومي.', fr: 'Avant le début du premier cours, les nouveaux élèves vérifient leur emploi du temps en ligne pour trouver la bonne salle.', pt: 'Antes do início do primeiro período, os novos alunos verificam seu horário online para encontrar a sala certa.', tl: 'Bago magsimula ang unang klase, sinusuri ng mga bagong mag-aaral ang kanilang iskedyul upang mahanap ang tamang silid.', ko: '1교시가 시작되기 전에, 신입생들은 알맞은 교실을 찾기 위해 온라인 시간표를 확인해요.' }
+            }
+          ],
+          remixes: [
+            {
+              e: '📚',
+              template: 'Every morning before class, I _______ so that _______.',
+              prefix: 'Every morning before class, I',
+              suffix: '.',
+              chips: ['review my vocabulary notebook so that I feel prepared', 'check my assignments online so that I never miss a deadline', 'eat a healthy breakfast so that I can focus', 'organize my backpack so that I have all my supplies'],
+              t: { es: 'Cada mañana antes de clase, yo _______ para que _______.', ar: 'كل صباح قبل الحصة، أنا _______ حتى _______.', zh: '每天早上上课前，我_______，以便_______。', uk: 'Щоранку перед уроком я _______, щоб _______.', vi: 'Mỗi buổi sáng trước giờ học, tôi _______ để _______.', prs: 'هر صبح پیش از صنف، من _______ تا اینکه _______.', ps: 'هر سهار له ټولګي مخکې، زه _______ ترڅو _______.', fr: 'Chaque matin avant les cours, je _______ afin que _______.', pt: 'Todas as manhãs antes da aula, eu _______ para que _______.', tl: 'Tuwing umaga bago ang klase, _______ ako upang _______.', ko: '매일 아침 수업 전에 _______하기 위해 나는 _______해요.' }
+            },
+            {
+              e: '🎯',
+              template: 'In English class, we practice _______ to improve _______.',
+              prefix: 'In English class, we practice',
+              suffix: '.',
+              chips: ['expanding short sentences to improve our academic writing', 'speaking with partners to improve our pronunciation', 'reading articles aloud to improve our fluency', 'using new vocabulary to improve our communication'],
+              t: { es: 'En la clase de inglés, practicamos _______ para mejorar _______.', ar: 'في حصة اللغة الإنجليزية، نتدرب على _______ لتحسين _______.', zh: '在英语课上，我们练习_______以提高_______。', uk: 'На уроці англійської ми практикуємо _______, щоб покращити _______.', vi: 'Trong lớp tiếng Anh, chúng tôi luyện tập _______ để cải thiện _______.', prs: 'در صنف انگلیسی، ما _______ تمرین می‌کنیم تا _______ را بهتر بسازیم.', ps: 'د انګلیسي په ټولګي کې موږ _______ تمرین کوو ترڅو _______ ښه کړو.', fr: 'En cours d’anglais, nous pratiquons _______ pour améliorer _______.', pt: 'Na aula de inglês, praticamos _______ para melhorar _______.', tl: 'Sa klase ng Ingles, nagsasanay kami ng _______ upang mapabuti ang _______.', ko: '영어 수업에서 _______을/를 향상시키기 위해 우리는 _______을/를 연습해요.' }
+            }
+          ]
+        },
+        {
+          id: 'tobe',
+          icon: '🪪',
+          name: 'To Be Expansion',
+          tip: 'Expand a "To Be" statement with exact address details, landmarks, and reasons!',
+          sentences: [
+            {
+              e: '🏢',
+              stageLabel: '🌱 Step 1: Root Sentence',
+              stepNote: 'Start with the core root: "Our apartment is on Second Street."',
+              tiles: [ { w: 'Our', r: 'S' }, { w: 'apartment', r: 'S' }, { w: 'is', r: 'V' }, { w: 'on', r: 'O' }, { w: 'Second Street.', r: 'O' } ],
+              t: { es: 'Nuestro apartamento está en la calle Segunda.', ar: 'شقتنا في الشارع الثاني.', zh: '我们的公寓在第二街。', uk: 'Наша квартира на Другій вулиці.', vi: 'Căn hộ của chúng tôi ở đường Second.', prs: 'اپارتمان ما در سرک دوم است.', ps: 'زموږ اپارتمان په دوهم سړک کې دی.', fr: 'Notre appartement est dans la deuxième rue.', pt: 'Nosso apartamento fica na Segunda Rua.', tl: 'Ang apartment namin ay nasa Second Street.', ko: '우리 아파트는 세컨드 스트리트에 있어요.' }
+            },
+            {
+              e: '🔢',
+              stageLabel: '🌿 Step 2: + Floor & Building Detail',
+              stepNote: 'Expand with describing words ("new" and "on the second floor of the building").',
+              tiles: [ { w: 'Our', r: 'S' }, { w: 'new', r: 'S', n: true }, { w: 'apartment', r: 'S' }, { w: 'is', r: 'V' }, { w: 'on the second floor', r: 'O', n: true }, { w: 'on', r: 'O' }, { w: 'Second Street.', r: 'O' } ],
+              t: { es: 'Nuestro apartamento nuevo está en el segundo piso en la calle Segunda.', ar: 'شقتنا الجديدة في الطابق الثاني في الشارع الثاني.', zh: '我们的新公寓在第二街的二楼。', uk: 'Наша нова квартира на другому поверсі на Другій вулиці.', vi: 'Căn hộ mới của chúng tôi ở tầng hai trên đường Second.', prs: 'اپارتمان جدید ما در منزل دوم در سرک دوم است.', ps: 'زموږ نوی اپارتمان په دوهم پوړ کې په دوهم سړک کې دی.', fr: 'Notre nouvel appartement est au deuxième étage dans la deuxième rue.', pt: 'Nosso novo apartamento fica no segundo andar na Segunda Rua.', tl: 'Ang bago naming apartment ay nasa ikalawang palapag sa Second Street.', ko: '우리 새 아파트는 세컨드 스트리트 2층에 있어요.' }
+            },
+            {
+              e: '🚌',
+              stageLabel: '🌳 Step 3: + Nearby Landmark',
+              stepNote: 'Add a nearby landmark ("across from the main bus stop").',
+              tiles: [ { w: 'Our', r: 'S' }, { w: 'new', r: 'S' }, { w: 'apartment', r: 'S' }, { w: 'is', r: 'V' }, { w: 'on the second floor', r: 'O' }, { w: 'on', r: 'O' }, { w: 'Second Street,', r: 'O' }, { w: 'across from', r: 'O', n: true }, { w: 'the bus stop.', r: 'O', n: true } ],
+              t: { es: 'Nuestro apartamento nuevo está en el segundo piso en la calle Segunda, frente a la parada de autobús.', ar: 'شقتنا الجديدة في الطابق الثاني في الشارع الثاني، مقابل محطة الحافلات.', zh: '我们的新公寓在第二街二楼，就在公共汽车站对面。', uk: 'Наша нова квартира на другому поверсі на Другій вулиці, навпроти автобусної зупинки.', vi: 'Căn hộ mới của chúng tôi ở tầng hai trên đường Second, đối diện trạm xe buýt.', prs: 'اپارتمان جدید ما در منزل دوم در سرک دوم، روبروی ایستگاه بس است.', ps: 'زموږ نوی اپارتمان په دوهم پوړ کې په دوهم سړک کې، د بس تمځای مخامخ دی.', fr: 'Notre nouvel appartement est au deuxième étage dans la deuxième rue, en face de l’arrêt de bus.', pt: 'Nosso novo apartamento fica no segundo andar na Segunda Rua, em frente ao ponto de ônibus.', tl: 'Ang bago naming apartment ay nasa ikalawang palapag sa Second Street, sa tapat ng sakayan ng bus.', ko: '우리 새 아파트는 세컨드 스트리트 2층, 버스 정류장 맞은편에 있어요.' }
+            },
+            {
+              e: '🏫',
+              stageLabel: '🌟 Step 4: + Why It Helps (Full Expansion)',
+              stepNote: 'Complete the expansion by explaining why that location is convenient!',
+              tiles: [ { w: 'Our', r: 'S' }, { w: 'new', r: 'S' }, { w: 'apartment', r: 'S' }, { w: 'is', r: 'V' }, { w: 'on the second floor', r: 'O' }, { w: 'on', r: 'O' }, { w: 'Second Street,', r: 'O' }, { w: 'across from', r: 'O' }, { w: 'the bus stop,', r: 'O' }, { w: 'which makes', r: 'V', n: true }, { w: 'getting to school easy.', r: 'O', n: true } ],
+              t: { es: 'Nuestro apartamento nuevo está en el segundo piso en la calle Segunda, frente a la parada de autobús, lo que facilita llegar a la escuela.', ar: 'شقتنا الجديدة في الطابق الثاني في الشارع الثاني، مقابل محطة الحافلات، مما يجعل الوصول إلى المدرسة سهلاً.', zh: '我们的新公寓在第二街二楼，公共汽车站对面，这让上学变得很方便。', uk: 'Наша нова квартира на другому поверсі на Другій вулиці, навпроти зупинки, що робить дорогу до школи легкою.', vi: 'Căn hộ mới của chúng tôi ở tầng hai trên đường Second, đối diện trạm xe buýt, giúp việc đi học rất dễ dàng.', prs: 'اپارتمان جدید ما در منزل دوم در سرک دوم، روبروی ایستگاه بس است که رفتن به مکتب را آسان می‌سازد.', ps: 'زموږ نوی اپارتمان په دوهم پوړ کې په دوهم سړک کې، د بس تمځای مخامخ دی، چې ښوونځي ته تګ اسانه کوي.', fr: 'Notre nouvel appartement est au deuxième étage dans la deuxième rue, en face de l’arrêt de bus, ce qui facilite le trajet vers l’école.', pt: 'Nosso novo apartamento fica no segundo andar na Segunda Rua, em frente ao ponto de ônibus, o que facilita ir para a escola.', tl: 'Ang bago naming apartment ay nasa Second Street, sa tapat ng bus stop, kaya madaling pumunta sa paaralan.', ko: '우리 새 아파트는 세컨드 스트리트 2층 버스 정류장 맞은편에 있어서 등교하기가 편해요.' }
+            }
+          ],
+          remixes: [
+            {
+              e: '🌍',
+              template: 'I am from _______ and I speak _______ at home.',
+              prefix: 'I am from',
+              suffix: ' at home.',
+              chips: ['Mexico and I speak Spanish', 'Ukraine and I speak Ukrainian', 'Afghanistan and I speak Dari', 'Vietnam and I speak Vietnamese'],
+              t: { es: 'Soy de _______ y hablo _______ en casa.', ar: 'أنا من _______ وأتحدث _______ في المنزل.', zh: '我来自_______，在家说_______。', uk: 'Я з _______ і вдома розмовляю _______.', vi: 'Tôi đến từ _______ và tôi nói _______ ở nhà.', prs: 'من از _______ هستم و در خانه به زبان _______ صحبت می‌کنم.', ps: 'زه د _______ یم او په کور کې په _______ خبرې کوم.', fr: 'Je viens de _______ et je parle _______ à la maison.', pt: 'Eu sou de _______ e falo _______ em casa.', tl: 'Ako ay mula sa _______ at nagsasalita ako ng _______ sa bahay.', ko: '나는 _______ 출신이고 집에서 _______어를 해요.' }
+            },
+            {
+              e: '🎯',
+              template: 'My favorite subject is _______ because _______.',
+              prefix: 'My favorite subject is',
+              suffix: '.',
+              chips: ['mathematics because I enjoy solving problems', 'computer science because I like technology', 'world history because I love learning about cultures', 'biology because we do lab experiments'],
+              t: { es: 'Mi materia favorita es _______ porque _______.', ar: 'مادتي المفضلة هي _______ لأن _______.', zh: '我最喜欢的科目是_______，因为_______。', uk: 'Мій улюблений предмет — _______, бо _______.', vi: 'Môn học yêu thích của tôi là _______ vì _______.', prs: 'مضمون مورد علاقه من _______ است چون _______.', ps: 'زما د خوښې مضمون _______ دی ځکه چې _______.', fr: 'Ma matière préférée est _______ parce que _______.', pt: 'Minha matéria favorita é _______ porque _______.', tl: 'Ang paborito kong asignatura ay _______ dahil _______.', ko: '_______ 때문에 내가 가장 좋아하는 과목은 _______이에요.' }
+            }
+          ]
+        },
+        {
+          id: 'questions',
+          icon: '💬',
+          name: 'Polite Question Expansion',
+          tip: 'Expand a basic question into a polite, detailed community or workplace request!',
+          sentences: [
+            {
+              e: '💊',
+              stageLabel: '🌱 Step 1: Root Question',
+              stepNote: 'Start with the core root question: "Where is the pharmacy?"',
+              tiles: [ { w: 'Where', r: 'S' }, { w: 'is', r: 'V' }, { w: 'the', r: 'O' }, { w: 'pharmacy?', r: 'O' } ],
+              t: { es: '¿Dónde está la farmacia?', ar: 'أين الصيدلية؟', zh: '药房在哪里？', uk: 'Де аптека?', vi: 'Hiệu thuốc ở đâu?', prs: 'دواخانه کجاست؟', ps: 'درملتون چیرته دی؟', fr: 'Où est la pharmacie ?', pt: 'Onde fica a farmácia?', tl: 'Nasaan ang botika?', ko: '약국이 어디에 있나요?' }
+            },
+            {
+              e: '🤝',
+              stageLabel: '🌿 Step 2: + Polite Indirect Opener',
+              stepNote: 'Expand with a polite opener ("Excuse me, could you tell me") — notice "is" moves to the end!',
+              tiles: [ { w: 'Excuse me,', r: 'O', n: true }, { w: 'could you tell me', r: 'S', n: true }, { w: 'where', r: 'S' }, { w: 'the', r: 'O' }, { w: 'nearest', r: 'O', n: true }, { w: 'pharmacy', r: 'O' }, { w: 'is?', r: 'V' } ],
+              t: { es: 'Disculpe, ¿podría decirme dónde está la farmacia más cercana?', ar: 'عذراً، هل يمكنك إخباري أين تقع أقرب صيدلية؟', zh: '打扰一下，请问你能告诉我最近的药房在哪里吗？', uk: 'Вибачте, чи не могли б ви сказати, де знаходиться найближча аптека?', vi: 'Xin lỗi, bạn có thể cho tôi biết hiệu thuốc gần nhất ở đâu không?', prs: 'ببخشید، آیا می‌توانید بگویید نزدیک‌ترین دواخانه در کجا است؟', ps: 'بښنه غواړم، ایا تاسو راته ویلی شئ چې تر ټولو نږدې درملتون چیرته دی؟', fr: 'Excusez-moi, pourriez-vous me dire où se trouve la pharmacie la plus proche ?', pt: 'Com licença, você poderia me dizer onde fica a farmácia mais próxima?', tl: 'Paumanhin, maaari mo bang sabihin sa akin kung nasaan ang pinakamalapit na botika?', ko: '실례합니다, 가장 가까운 약국이 어디에 있는지 알려주실 수 있나요?' }
+            },
+            {
+              e: '🚉',
+              stageLabel: '🌳 Step 3: + Landmark Reference',
+              stepNote: 'Add a landmark ("near the train station") to narrow down the location.',
+              tiles: [ { w: 'Excuse me,', r: 'O' }, { w: 'could you tell me', r: 'S' }, { w: 'where', r: 'S' }, { w: 'the', r: 'O' }, { w: 'nearest', r: 'O' }, { w: 'pharmacy', r: 'O' }, { w: 'near the train station', r: 'O', n: true }, { w: 'is?', r: 'V' } ],
+              t: { es: 'Disculpe, ¿podría decirme dónde está la farmacia más cercana cerca de la estación de tren?', ar: 'عذراً، هل يمكنك إخباري أين تقع أقرب صيدلية بالقرب من محطة القطار؟', zh: '打扰一下，请问你能告诉我火车站附近最近的药房在哪里吗？', uk: 'Вибачте, чи не могли б ви сказати, де знаходиться найближча аптека біля залізничної станції?', vi: 'Xin lỗi, bạn có thể cho tôi biết hiệu thuốc gần nhất gần nhà ga ở đâu không?', prs: 'ببخشید، آیا می‌توانید بگویید نزدیک‌ترین دواخانه در نزدیکی ایستگاه قطار کجاست؟', ps: 'بښنه غواړم، ایا تاسو راته ویلی شئ چې د اورګاډي تمځای ته نږدې درملتون چیرته دی؟', fr: 'Excusez-moi, pourriez-vous me dire où se trouve la pharmacie la plus proche près de la gare ?', pt: 'Com licença, você poderia me dizer onde fica a farmácia mais próxima perto da estação de trem?', tl: 'Paumanhin, maaari mo bang sabihin kung nasaan ang botika malapit sa istasyon ng tren?', ko: '실례합니다, 기차역 근처에서 가장 가까운 약국이 어디인지 알려주실 수 있나요?' }
+            },
+            {
+              e: '💊',
+              stageLabel: '🌟 Step 4: + Reason (Full Expansion)',
+              stepNote: 'Complete the expansion by explaining WHY ("because I need to pick up medicine")!',
+              tiles: [ { w: 'Excuse me,', r: 'O' }, { w: 'could you tell me', r: 'S' }, { w: 'where', r: 'S' }, { w: 'the', r: 'O' }, { w: 'nearest', r: 'O' }, { w: 'pharmacy', r: 'O' }, { w: 'near the train station', r: 'O' }, { w: 'is', r: 'V' }, { w: 'because', r: 'O', n: true }, { w: 'I need medicine?', r: 'O', n: true } ],
+              t: { es: 'Disculpe, ¿podría decirme dónde está la farmacia más cercana cerca de la estación de tren porque necesito medicina?', ar: 'عذراً، هل يمكنك إخباري أين تقع أقرب صيدلية بالقرب من محطة القطار لأنني أحتاج إلى دواء؟', zh: '打扰一下，请问你能告诉我火车站附近最近的药房在哪里吗，因为我需要买药？', uk: 'Вибачте, чи не могли б ви сказати, де знаходиться найближча аптека біля станції, бо мені потрібні ліки?', vi: 'Xin lỗi, bạn có thể cho tôi biết hiệu thuốc gần nhà ga ở đâu vì tôi cần mua thuốc không?', prs: 'ببخشید، آیا می‌توانید بگویید نزدیک‌ترین دواخانه در نزدیکی ایستگاه کجاست چون به دوا ضرورت دارم؟', ps: 'بښنه غواړم، ایا تاسو راته ویلی شئ چې تمځای ته نږدې درملتون چیرته دی ځکه چې زه درملو ته اړتیا لرم؟', fr: 'Excusez-moi, pourriez-vous me dire où se trouve la pharmacie près de la gare parce que j’ai besoin de médicaments ?', pt: 'Com licença, você poderia me dizer onde fica a farmácia perto da estação porque preciso de remédio?', tl: 'Paumanhin, maaari mo bang sabihin kung nasaan ang botika malapit sa istasyon dahil kailangan ko ng gamot?', ko: '실례합니다, 약이 필요해서 그러는데 기차역 근처 가장 가까운 약국이 어디인지 알려주실 수 있나요?' }
+            }
+          ],
+          remixes: [
+            {
+              e: '🧭',
+              template: 'Excuse me, could you tell me how to get to _______?',
+              prefix: 'Excuse me, could you tell me how to get to',
+              suffix: '?',
+              chips: ['the public library on Main Street', 'the counseling office on the second floor', 'the community center from this bus stop', 'the main entrance of the clinic'],
+              t: { es: 'Disculpe, ¿podría decirme cómo llegar a _______?', ar: 'عذراً، هل يمكنك إخباري كيف أصل إلى _______؟', zh: '打扰一下，请问你能告诉我怎么去_______吗？', uk: 'Вибачте, чи не могли б ви сказати, як дістатися до _______?', vi: 'Xin lỗi, bạn có thể chỉ cho tôi cách đến _______ được không?', prs: 'ببخشید، آیا می‌توانید بگویید چطور به _______ بروم؟', ps: 'بښنه غواړم، ایا تاسو راته ویلی شئ چې څنګه _______ ته لاړ شم؟', fr: 'Excusez-moi, pourriez-vous me dire comment aller à _______ ?', pt: 'Com licença, você poderia me dizer como chegar até _______?', tl: 'Paumanhin, maaari mo bang sabihin sa akin kung paano pumunta sa _______?', ko: '실례합니다, _______에 어떻게 가는지 알려주실 수 있나요?' }
+            },
+            {
+              e: '❓',
+              template: 'Could you please explain _______ so that _______?',
+              prefix: 'Could you please explain',
+              suffix: '?',
+              chips: ['this assignment so that I can finish it tonight', 'how to use a bus transfer so that I do not pay twice', 'the attendance policy so that I follow all rules', 'this math problem so that I understand the steps'],
+              t: { es: '¿Podría explicar _______ para que _______?', ar: 'هل يمكنك شرح _______ حتى _______؟', zh: '请问你能解释一下_______以便_______吗？', uk: 'Чи не могли б ви пояснити _______, щоб _______?', vi: 'Bạn có thể giải thích _______ để _______ không?', prs: 'لطفاً می‌توانید _______ را تشریح کنید تا اینکه _______؟', ps: 'مهرباني وکړئ _______ تشریح کړئ ترڅو _______؟', fr: 'Pourriez-vous expliquer _______ afin que _______ ?', pt: 'Você poderia explicar _______ para que _______?', tl: 'Maaari mo bang ipaliwanag ang _______ upang _______?', ko: '_______하도록 _______을/를 설명해 주실 수 있나요?' }
+            }
+          ]
+        },
+        {
+          id: 'prepositions',
+          icon: '📍',
+          name: 'Directions Expansion',
+          tip: 'Grow a basic direction sentence with street names, landmarks, and helpful details!',
+          sentences: [
+            {
+              e: '🏦',
+              stageLabel: '🌱 Step 1: Root Sentence',
+              stepNote: 'Start with the core root: "The bank is across from the library."',
+              tiles: [ { w: 'The', r: 'S' }, { w: 'bank', r: 'S' }, { w: 'is', r: 'V' }, { w: 'across from', r: 'O' }, { w: 'the library.', r: 'O' } ],
+              t: { es: 'El banco está frente a la biblioteca.', ar: 'البنك مقابل المكتبة.', zh: '银行在图书馆对面。', uk: 'Банк навпроти бібліотеки.', vi: 'Ngân hàng đối diện thư viện.', prs: 'بانک روبروی کتابخانه است.', ps: 'بانک د کتابتون مخامخ دی.', fr: 'La banque est en face de la bibliothèque.', pt: 'O banco fica em frente à biblioteca.', tl: 'Ang bangko ay nasa tapat ng aklatan.', ko: '은행은 도서관 맞은편에 있어요.' }
+            },
+            {
+              e: '📚',
+              stageLabel: '🌿 Step 2: + Describing Words',
+              stepNote: 'Expand both places with describing words ("local" and "public").',
+              tiles: [ { w: 'The', r: 'S' }, { w: 'local', r: 'S', n: true }, { w: 'bank', r: 'S' }, { w: 'is', r: 'V' }, { w: 'across from', r: 'O' }, { w: 'the', r: 'O' }, { w: 'public', r: 'O', n: true }, { w: 'library.', r: 'O' } ],
+              t: { es: 'El banco local está frente a la biblioteca pública.', ar: 'البنك المحلي مقابل المكتبة العامة.', zh: '当地银行在公共图书馆对面。', uk: 'Місцевий банк навпроти публічної бібліотеки.', vi: 'Ngân hàng địa phương đối diện thư viện công cộng.', prs: 'بانک محلی روبروی کتابخانه عامه است.', ps: 'سیمه ییز بانک د عامه کتابتون مخامخ دی.', fr: 'La banque locale est en face de la bibliothèque publique.', pt: 'O banco local fica em frente à biblioteca pública.', tl: 'Ang lokal na bangko ay nasa tapat ng pampublikong aklatan.', ko: '지역 은행은 공공 도서관 맞은편에 있어요.' }
+            },
+            {
+              e: '🚦',
+              stageLabel: '🌳 Step 3: + Street & Intersection',
+              stepNote: 'Add the exact street corner ("on the corner of Oak Avenue").',
+              tiles: [ { w: 'The', r: 'S' }, { w: 'local', r: 'S' }, { w: 'bank', r: 'S' }, { w: 'is', r: 'V' }, { w: 'across from', r: 'O' }, { w: 'the', r: 'O' }, { w: 'public', r: 'O' }, { w: 'library', r: 'O' }, { w: 'on the corner of', r: 'O', n: true }, { w: 'Oak Avenue.', r: 'O', n: true } ],
+              t: { es: 'El banco local está frente a la biblioteca pública en la esquina de la avenida Oak.', ar: 'البنك المحلي مقابل المكتبة العامة على زاوية شارع أوك.', zh: '当地银行在橡树大道拐角处的公共图书馆对面。', uk: 'Місцевий банк навпроти публічної бібліотеки на розі проспекту Оук.', vi: 'Ngân hàng địa phương đối diện thư viện công cộng ở góc đại lộ Oak.', prs: 'بانک محلی روبروی کتابخانه عامه در کنج جاده اوک است.', ps: 'سیمه ییز بانک د عامه کتابتون مخامخ د اوک واټ په کونج کې دی.', fr: 'La banque locale est en face de la bibliothèque publique au coin de l’avenue Oak.', pt: 'O banco local fica em frente à biblioteca pública na esquina da Avenida Oak.', tl: 'Ang lokal na bangko ay nasa tapat ng aklatan sa kanto ng Oak Avenue.', ko: '지역 은행은 오크 애비뉴 모퉁이의 공공 도서관 맞은편에 있어요.' }
+            },
+            {
+              e: '🚶',
+              stageLabel: '🌟 Step 4: + Walking Distance (Full Expansion)',
+              stepNote: 'Complete the expansion by adding distance ("just two blocks from the crosswalk")!',
+              tiles: [ { w: 'The', r: 'S' }, { w: 'local', r: 'S' }, { w: 'bank', r: 'S' }, { w: 'is', r: 'V' }, { w: 'across from', r: 'O' }, { w: 'the', r: 'O' }, { w: 'public', r: 'O' }, { w: 'library', r: 'O' }, { w: 'on the corner of', r: 'O' }, { w: 'Oak Avenue,', r: 'O' }, { w: 'two blocks from', r: 'O', n: true }, { w: 'the crosswalk.', r: 'O', n: true } ],
+              t: { es: 'El banco local está frente a la biblioteca pública en la esquina de la avenida Oak, a dos cuadras del cruce peatonal.', ar: 'البنك المحلي مقابل المكتبة العامة على زاوية شارع أوك، على بعد مربعين من ممر المشاة.', zh: '当地银行在橡树大道拐角处的公共图书馆对面，距离人行横道只有两个街区。', uk: 'Місцевий банк навпроти публічної бібліотеки на розі проспекту Оук, за два квартали від переходу.', vi: 'Ngân hàng địa phương đối diện thư viện công cộng ở góc đại lộ Oak, cách vạch qua đường hai dãy nhà.', prs: 'بانک محلی روبروی کتابخانه عامه در کنج جاده اوک، دو بلاک دورتر از خط عابر پیاده است.', ps: 'سیمه ییز بانک د عامه کتابتون مخامخ د اوک واټ په کونج کې، له پلي لارې دوه بلاکونه لرې دی.', fr: 'La banque locale est en face de la bibliothèque publique au coin de l’avenue Oak, à deux pâtés de maisons du passage piéton.', pt: 'O banco local fica em frente à biblioteca pública na esquina da Avenida Oak, a dois quarteirões da faixa de pedestres.', tl: 'Ang bangko ay nasa tapat ng aklatan sa Oak Avenue, dalawang kanto mula sa tawiran.', ko: '지역 은행은 오크 애비뉴 모퉁이의 공공 도서관 맞은편, 횡단보도에서 두 블록 거리에 있어요.' }
+            }
+          ],
+          remixes: [
+            {
+              e: '🏙️',
+              template: 'Near my home, there is a _______ next to _______.',
+              prefix: 'Near my home, there is a',
+              suffix: '.',
+              chips: ['grocery store next to the pharmacy', 'public library next to the community park', 'bus stop next to the post office', 'medical clinic next to the intersection'],
+              t: { es: 'Cerca de mi casa hay un/una _______ al lado de _______.', ar: 'بالقرب من منزلي يوجد _______ بجانب _______.', zh: '在我家附近有一个_______，旁边是_______。', uk: 'Поруч із моїм домом є _______ поруч із _______.', vi: 'Gần nhà tôi có một _______ ở cạnh _______.', prs: 'در نزدیکی خانه ما یک _______ در پهلوی _______ وجود دارد.', ps: 'زموږ کور ته نږدې یو _______ د _______ تر څنګ شته.', fr: 'Près de chez moi, il y a un/une _______ à côté de _______.', pt: 'Perto da minha casa há um/uma _______ ao lado de _______.', tl: 'Malapit sa bahay namin, mayroong _______ sa tabi ng _______.', ko: '우리 집 근처 _______ 옆에 _______이/가 있어요.' }
+            },
+            {
+              e: '🏫',
+              template: 'To reach our classroom, walk _______ and turn _______.',
+              prefix: 'To reach our classroom, walk',
+              suffix: '.',
+              chips: ['down the main hallway and turn left at the library', 'up the stairs to the second floor and turn right', 'past the main office and turn left at Room 200', 'along the sidewalk and turn right at the entrance'],
+              t: { es: 'Para llegar a nuestro salón, camine _______ y gire _______.', ar: 'للوصول إلى فصلنا، امشِ _______ وانعطف _______.', zh: '要到达我们的教室，请走_______然后_______转。', uk: 'Щоб дістатися до нашого класу, ідіть _______ і поверніть _______.', vi: 'Để đến lớp học của chúng tôi, hãy đi _______ và rẽ _______.', prs: 'برای رسیدن به صنف ما، _______ بروید و به طرف _______ بپیچید.', ps: 'زموږ ټولګي ته د رسیدو لپاره، _______ لاړ شئ او _______ لوري ته وګرځئ.', fr: 'Pour rejoindre notre classe, marchez _______ et tournez _______.', pt: 'Para chegar à nossa sala, caminhe _______ e vire _______.', tl: 'Upang makarating sa silid-aralan namin, maglakad _______ at lumiko _______.', ko: '우리 교실에 가려면 _______ 걸어가서 _______으로 도세요.' }
+            }
+          ]
+        },
+        {
+          id: 'past',
+          icon: '📆',
+          name: 'Past Narrative Expansion',
+          tip: 'Expand a past-tense sentence by adding WHEN, WHO with, WHERE, and WHY!',
+          sentences: [
+            {
+              e: '📖',
+              stageLabel: '🌱 Step 1: Root Sentence',
+              stepNote: 'Start with the core root: "We studied for the test."',
+              tiles: [ { w: 'We', r: 'S' }, { w: 'studied', r: 'V' }, { w: 'for', r: 'O' }, { w: 'the', r: 'O' }, { w: 'test.', r: 'O' } ],
+              t: { es: 'Estudiamos para el examen.', ar: 'درسنا للاختبار.', zh: '我们为考试复习了。', uk: 'Ми готувалися до тесту.', vi: 'Chúng tôi đã học cho bài kiểm tra.', prs: 'ما برای امتحان درس خواندیم.', ps: 'موږ د ازموینې لپاره مطالعه وکړه.', fr: 'Nous avons étudié pour le contrôle.', pt: 'Nós estudamos para a prova.', tl: 'Nag-aral kami para sa pagsusulit.', ko: '우리는 시험 공부를 했어요.' }
+            },
+            {
+              e: '🔬',
+              stageLabel: '🌿 Step 2: + Subject & Time',
+              stepNote: 'Expand with WHEN ("Yesterday afternoon,") and WHICH test ("important science").',
+              tiles: [ { w: 'Yesterday afternoon,', r: 'O', n: true }, { w: 'we', r: 'S' }, { w: 'studied', r: 'V' }, { w: 'for', r: 'O' }, { w: 'the', r: 'O' }, { w: 'important', r: 'O', n: true }, { w: 'science', r: 'O', n: true }, { w: 'test.', r: 'O' } ],
+              t: { es: 'Ayer por la tarde, estudiamos para el importante examen de ciencias.', ar: 'بعد ظهر أمس، درسنا لاختبار العلوم المهم.', zh: '昨天下午，我们为重要的科学考试复习了。', uk: 'Вчора вдень ми готувалися до важливого тесту з природознавства.', vi: 'Chiều hôm qua, chúng tôi đã học cho bài kiểm tra khoa học quan trọng.', prs: 'بعد از ظهر دیروز، ما برای امتحان مهم ساینس درس خواندیم.', ps: 'پرون ماسپښین، موږ د ساینس مهمې ازموینې لپاره مطالعه وکړه.', fr: 'Hier après-midi, nous avons étudié pour l’important contrôle de sciences.', pt: 'Ontem à tarde, estudamos para a importante prova de ciências.', tl: 'Kahapon ng hapon, nag-aral kami para sa mahalagang pagsusulit sa agham.', ko: '어제 오후에 우리는 중요한 과학 시험 공부를 했어요.' }
+            },
+            {
+              e: '📚',
+              stageLabel: '🌳 Step 3: + Place & Partner',
+              stepNote: 'Add WHERE ("in the school library") to expand the setting.',
+              tiles: [ { w: 'Yesterday afternoon,', r: 'O' }, { w: 'we', r: 'S' }, { w: 'studied', r: 'V' }, { w: 'for', r: 'O' }, { w: 'the', r: 'O' }, { w: 'important', r: 'O' }, { w: 'science', r: 'O' }, { w: 'test', r: 'O' }, { w: 'in the', r: 'O', n: true }, { w: 'school library.', r: 'O', n: true } ],
+              t: { es: 'Ayer por la tarde, estudiamos para el importante examen de ciencias en la biblioteca escolar.', ar: 'بعد ظهر أمس، درسنا لاختبار العلوم المهم في مكتبة المدرسة.', zh: '昨天下午，我们在学校图书馆为重要的科学考试复习了。', uk: 'Вчора вдень ми готувалися до важливого тесту з природознавства у шкільній бібліотеці.', vi: 'Chiều hôm qua, chúng tôi đã học cho bài kiểm tra khoa học quan trọng ở thư viện trường.', prs: 'بعد از ظهر دیروز، ما برای امتحان مهم ساینس در کتابخانه مکتب درس خواندیم.', ps: 'پرون ماسپښین، موږ د ساینس مهمې ازموینې لپاره د ښوونځي په کتابتون کې مطالعه وکړه.', fr: 'Hier après-midi, nous avons étudié pour l’important contrôle de sciences à la bibliothèque de l’école.', pt: 'Ontem à tarde, estudamos para a importante prova de ciências na biblioteca da escola.', tl: 'Kahapon ng hapon, nag-aral kami para sa pagsusulit sa agham sa aklatan ng paaralan.', ko: '어제 오후에 우리는 학교 도서관에서 중요한 과학 시험 공부를 했어요.' }
+            },
+            {
+              e: '🏆',
+              stageLabel: '🌟 Step 4: + Outcome (Full Expansion)',
+              stepNote: 'Complete the expansion by adding the result ("and passed with high scores")!',
+              tiles: [ { w: 'Yesterday afternoon,', r: 'O' }, { w: 'we', r: 'S' }, { w: 'studied', r: 'V' }, { w: 'for', r: 'O' }, { w: 'the', r: 'O' }, { w: 'important', r: 'O' }, { w: 'science', r: 'O' }, { w: 'test', r: 'O' }, { w: 'in the', r: 'O' }, { w: 'school library', r: 'O' }, { w: 'and', r: 'O', n: true }, { w: 'earned high scores.', r: 'V', n: true } ],
+              t: { es: 'Ayer por la tarde, estudiamos para el importante examen de ciencias en la biblioteca escolar y obtuvimos altas calificaciones.', ar: 'بعد ظهر أمس، درسنا لاختبار العلوم المهم في مكتبة المدرسة وحصلنا على درجات عالية.', zh: '昨天下午，我们在学校图书馆为重要的科学考试复习，并取得了高分。', uk: 'Вчора вдень ми готувалися до важливого тесту з природознавства у шкільній бібліотеці й отримали високі бали.', vi: 'Chiều hôm qua, chúng tôi đã học cho bài kiểm tra khoa học ở thư viện trường và đạt điểm cao.', prs: 'بعد از ظهر دیروز، ما برای امتحان مهم ساینس در کتابخانه مکتب درس خواندیم و نمرات عالی گرفتیم.', ps: 'پرون ماسپښین، موږ د ساینس ازموینې لپاره د ښوونځي په کتابتون کې مطالعه وکړه او لوړې نمرې مو واخیستې.', fr: 'Hier après-midi, nous avons étudié pour le contrôle de sciences à la bibliothèque et obtenu de bonnes notes.', pt: 'Ontem à tarde, estudamos para a prova de ciências na biblioteca da escola e tiramos notas altas.', tl: 'Kahapon ng hapon, nag-aral kami sa aklatan ng paaralan at nakakuha ng matataas na marka.', ko: '어제 오후에 학교 도서관에서 중요한 과학 시험 공부를 해서 높은 점수를 받았어요.' }
+            }
+          ],
+          remixes: [
+            {
+              e: '🗓️',
+              template: 'Last weekend, I _______ and _______.',
+              prefix: 'Last weekend, I',
+              suffix: '.',
+              chips: ['visited the public library and borrowed two books', 'helped my relatives and cooked a family meal', 'practiced English online and reviewed my notes', 'walked to the grocery store and bought fresh vegetables'],
+              t: { es: 'El fin de semana pasado, yo _______ y _______.', ar: 'في عطلة نهاية الأسبوع الماضية، أنا _______ و _______.', zh: '上周末，我_______并_______。', uk: 'Минулих вихідних я _______ і _______.', vi: 'Cuối tuần trước, tôi đã _______ và _______.', prs: 'آخر هفته گذشته، من _______ و _______.', ps: 'تېره اونۍ پای کې، ما _______ او _______.', fr: 'Le week-end dernier, j’ai _______ et _______.', pt: 'No fim de semana passado, eu _______ e _______.', tl: 'Noong nakaraang linggo, _______ ako at _______.', ko: '지난 주말에 나는 _______하고 _______했어요.' }
+            },
+            {
+              e: '🎓',
+              template: 'This week in class, we learned _______ so we can _______.',
+              prefix: 'This week in class, we learned',
+              suffix: '.',
+              chips: ['how to expand sentences so we can write stronger paragraphs', 'important safety rules so we can stay safe at school', 'how to ask polite questions so we can get help easily', 'new academic vocabulary so we can understand our textbooks'],
+              t: { es: 'Esta semana en clase, aprendimos _______ para poder _______.', ar: 'هذا الأسبوع في الصف، تعلمنا _______ حتى نتمكن من _______.', zh: '本周在课上，我们学习了_______，以便我们能够_______。', uk: 'Цього тижня в класі ми вивчили _______, щоб ми могли _______.', vi: 'Tuần này trong lớp, chúng tôi đã học _______ để có thể _______.', prs: 'این هفته در صنف، ما _______ آموختیم تا بتوانیم _______.', ps: 'پدې اونۍ کې په ټولګي کې موږ _______ زده کړل ترڅو وکولی شو _______.', fr: 'Cette semaine en classe, nous avons appris _______ afin de pouvoir _______.', pt: 'Esta semana na aula, aprendemos _______ para podermos _______.', tl: 'Ngayong linggo sa klase, natutunan namin ang _______ upang _______ kami.', ko: '이번 주 수업에서 _______할 수 있도록 우리는 _______을/를 배웠어요.' }
+            }
+          ]
+        },
+        {
+          id: 'because',
+          icon: '🧠',
+          name: 'Cause & Effect Expansion',
+          tip: 'Expand an action sentence with WHEN, HOW, and a clear "because" explanation!',
+          sentences: [
+            {
+              e: '📧',
+              stageLabel: '🌱 Step 1: Root Sentence',
+              stepNote: 'Start with the core root: "I emailed my teacher."',
+              tiles: [ { w: 'I', r: 'S' }, { w: 'emailed', r: 'V' }, { w: 'my', r: 'O' }, { w: 'teacher.', r: 'O' } ],
+              t: { es: 'Envié un correo a mi maestro.', ar: 'أرسلت بريداً إلكترونياً لمعلمي.', zh: '我给老师发了电子邮件。', uk: 'Я написав листа вчителю.', vi: 'Tôi đã gửi email cho giáo viên của mình.', prs: 'من به معلم خود ایمیل فرستادم.', ps: 'ما خپل ښوونکي ته بریښنالیک واستاوه.', fr: 'J’ai envoyé un e-mail à mon professeur.', pt: 'Enviei um e-mail ao meu professor.', tl: 'Nag-email ako sa guro ko.', ko: '나는 선생님께 이메일을 보냈어요.' }
+            },
+            {
+              e: '🌅',
+              stageLabel: '🌿 Step 2: + When & How',
+              stepNote: 'Expand with WHEN ("Early this morning,") and describing words ("English").',
+              tiles: [ { w: 'Early this morning,', r: 'O', n: true }, { w: 'I', r: 'S' }, { w: 'emailed', r: 'V' }, { w: 'my', r: 'O' }, { w: 'English', r: 'O', n: true }, { w: 'teacher.', r: 'O' } ],
+              t: { es: 'Temprano esta mañana, envié un correo a mi maestro de inglés.', ar: 'في وقت مبكر من هذا الصباح، أرسلت بريداً إلكترونياً لمعلم اللغة الإنجليزية.', zh: '今天一大早，我给我的英语老师发了电子邮件。', uk: 'Сьогодні рано-вранці я написав листа своєму вчителю англійської.', vi: 'Sáng sớm nay, tôi đã gửi email cho giáo viên tiếng Anh của mình.', prs: 'صبح وقت امروز، من به معلم انگلیسی خود ایمیل فرستادم.', ps: 'نن سهار وختي، ما خپل د انګلیسي ښوونکي ته بریښنالیک واستاوه.', fr: 'Tôt ce matin, j’ai envoyé un e-mail à mon professeur d’anglais.', pt: 'Logo cedo esta manhã, enviei um e-mail ao meu professor de inglês.', tl: 'Maaga kaninang umaga, nag-email ako sa guro ko sa Ingles.', ko: '오늘 아침 일찍 나는 영어 선생님께 이메일을 보냈어요.' }
+            },
+            {
+              e: '🤒',
+              stageLabel: '🌳 Step 3: + Reason (because)',
+              stepNote: 'Add "because" to explain WHY ("because I had a fever").',
+              tiles: [ { w: 'Early this morning,', r: 'O' }, { w: 'I', r: 'S' }, { w: 'emailed', r: 'V' }, { w: 'my', r: 'O' }, { w: 'English', r: 'O' }, { w: 'teacher', r: 'O' }, { w: 'because', r: 'O', n: true }, { w: 'I had a fever.', r: 'O', n: true } ],
+              t: { es: 'Temprano esta mañana, envié un correo a mi maestro de inglés porque tenía fiebre.', ar: 'في وقت مبكر من هذا الصباح، أرسلت بريداً إلكترونياً لمعلم اللغة الإنجليزية لأنني كنت أعاني من حمى.', zh: '今天一大早，我给我的英语老师发了电子邮件，因为我发烧了。', uk: 'Сьогодні рано-вранці я написав листа своєму вчителю англійської, бо мав температуру.', vi: 'Sáng sớm nay, tôi đã gửi email cho giáo viên tiếng Anh vì tôi bị sốt.', prs: 'صبح وقت امروز، من به معلم انگلیسی خود ایمیل فرستادم چون تب داشتم.', ps: 'نن سهار وختي، ما خپل د انګلیسي ښوونکي ته بریښنالیک واستاوه ځکه چې ما تبه درلوده.', fr: 'Tôt ce matin, j’ai envoyé un e-mail à mon professeur d’anglais parce que j’avais de la fièvre.', pt: 'Logo cedo esta manhã, enviei um e-mail ao meu professor de inglês porque estava com febre.', tl: 'Maaga kaninang umaga, nag-email ako sa guro ko sa Ingles dahil may lagnat ako.', ko: '열이 나서 오늘 아침 일찍 영어 선생님께 이메일을 보냈어요.' }
+            },
+            {
+              e: '📝',
+              stageLabel: '🌟 Step 4: + Follow-Up Action (Full Expansion)',
+              stepNote: 'Complete the expansion by adding what you asked for ("and asked for the homework")!',
+              tiles: [ { w: 'Early this morning,', r: 'O' }, { w: 'I', r: 'S' }, { w: 'emailed', r: 'V' }, { w: 'my', r: 'O' }, { w: 'English', r: 'O' }, { w: 'teacher', r: 'O' }, { w: 'because', r: 'O' }, { w: 'I had a fever', r: 'O' }, { w: 'and', r: 'O', n: true }, { w: 'asked for', r: 'V', n: true }, { w: 'the assignment.', r: 'O', n: true } ],
+              t: { es: 'Temprano esta mañana, envié un correo a mi maestro de inglés porque tenía fiebre y pedí la tarea.', ar: 'في وقت مبكر من هذا الصباح، أرسلت بريداً إلكترونياً لمعلم اللغة الإنجليزية لأنني كنت أعاني من حمى وطلبت الواجب.', zh: '今天一大早，我给我的英语老师发了电子邮件，因为我发烧了，并询问了作业内容。', uk: 'Сьогодні рано-вранці я написав листа вчителю англійської, бо мав температуру, і попросив завдання.', vi: 'Sáng sớm nay, tôi đã gửi email cho giáo viên tiếng Anh vì tôi bị sốt và xin bài tập về nhà.', prs: 'صبح وقت امروز، من به معلم انگلیسی خود ایمیل فرستادم چون تب داشتم و کارخانگی را خواستم.', ps: 'نن سهار وختي، ما خپل د انګلیسي ښوونکي ته بریښنالیک واستاوه ځکه چې ما تبه درلوده او کورنۍ دنده مې وغوښته.', fr: 'Tôt ce matin, j’ai envoyé un e-mail à mon professeur d’anglais parce que j’avais de la fièvre et j’ai demandé le devoir.', pt: 'Logo cedo esta manhã, enviei um e-mail ao meu professor de inglês porque estava com febre e pedi a tarefa.', tl: 'Maaga kaninang umaga, nag-email ako sa guro ko dahil may lagnat ako at hiningi ang takdang-aralin.', ko: '열이 나서 오늘 아침 일찍 영어 선생님께 이메일을 보내 과제를 요청했어요.' }
+            }
+          ],
+          remixes: [
+            {
+              e: '🚀',
+              template: 'I am practicing English every day because _______ and _______.',
+              prefix: 'I am practicing English every day because',
+              suffix: '.',
+              chips: ['I want to graduate from high school and attend college', 'it helps me communicate at work and in my community', 'I want to read books and write clear essays', 'I am preparing for a job interview'],
+              t: { es: 'Practico inglés todos los días porque _______ y _______.', ar: 'أتدرب على اللغة الإنجليزية كل يوم لأن _______ و _______.', zh: '我每天都练习英语，因为_______和_______。', uk: 'Я практикую англійську щодня, бо _______ і _______.', vi: 'Tôi luyện tập tiếng Anh mỗi ngày vì _______ và _______.', prs: 'من هر روز انگلیسی تمرین می‌کنم چون _______ و _______.', ps: 'زه هره ورځ انګلیسي تمرین کوم ځکه چې _______ او _______.', fr: 'Je pratique l’anglais tous les jours parce que _______ et _______.', pt: 'Eu pratico inglês todos os dias porque _______ e _______.', tl: 'Nagsasanay ako ng Ingles araw-araw dahil _______ at _______.', ko: '_______하고 _______해서 매일 영어를 연습하고 있어요.' }
+            },
+            {
+              e: '⏰',
+              template: 'It is important to arrive on time because _______ and _______.',
+              prefix: 'It is important to arrive on time because',
+              suffix: '.',
+              chips: ['classes start promptly and we do not miss instructions', 'it shows respect to teachers and classmates', 'managers value reliability during every shift', 'we have time to organize our materials'],
+              t: { es: 'Es importante llegar a tiempo porque _______ y _______.', ar: 'من المهم الوصول في الوقت المحدد لأن _______ و _______.', zh: '准时到达很重要，因为_______和_______。', uk: 'Важливо приходити вчасно, бо _______ і _______.', vi: 'Đến đúng giờ rất quan trọng vì _______ và _______.', prs: 'به وقت رسیدن مهم است چون _______ و _______.', ps: 'پر وخت رسیدل مهم دي ځکه چې _______ او _______.', fr: 'Il est important d’arriver à l’heure parce que _______ et _______.', pt: 'É importante chegar na hora porque _______ e _______.', tl: 'Mahalagang dumating sa tamang oras dahil _______ at _______.', ko: '_______하고 _______해서 제시간에 도착하는 것이 중요해요.' }
+            }
+          ]
+        }
+      ]
+    };
+
+    // =========================================================================
+    // 2. APPLICATION STATE & STORAGE
+    // =========================================================================
+    const STORAGE_KEY = 'ell_sentence_builder_v1';
+    let state = {
+      level: 'kids',
+      lang: 'en',
+      speed: 1.0,
+      patternIdx: 0,
+      stage: 'build', // 'build' | 'remix'
+      stars: 0,
+      completedBuilds: {}, // `${level}:${patternId}:${sentIdx}` -> true
+      savedRemixes: [], // [{ patternName, sentence, level }]
+      studentName: '',
+      customSet: null
+    };
+
+    let buildState = {
+      sentIdx: 0,
+      shuffledTiles: [],
+      chosenIndices: [],
+      solved: false
+    };
+
+    let remixState = {
+      frameIdx: 0
+    };
+
+    // =========================================================================
+    // 3. INITIALIZATION & URL PARAMETERS
+    // =========================================================================
+    function init() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (saved) {
+          state = {
+            ...state,
+            ...saved,
+            completedBuilds: saved.completedBuilds || {},
+            savedRemixes: Array.isArray(saved.savedRemixes) ? saved.savedRemixes : [],
+            customSet: null
+          };
+        }
+      } catch (e) {}
+
+      const params = new URLSearchParams(window.location.search);
+      const urlLevel = params.get('level');
+      const urlLang = params.get('lang');
+      const customParam = params.get('c');
+
+      if (urlLevel === 'kids' || urlLevel === 'older') state.level = urlLevel;
+      if (urlLang) state.lang = urlLang;
+      if (customParam) parseCustomParam(customParam);
+
+      document.getElementById('lang-select').value = state.lang;
+      document.getElementById('student-name-input').value = state.studentName || '';
+
+      applyLevelUI();
+      applySpeedUI();
+      renderAll();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          level: state.level,
+          lang: state.lang,
+          speed: state.speed,
+          stars: state.stars,
+          completedBuilds: state.completedBuilds,
+          savedRemixes: state.savedRemixes,
+          studentName: state.studentName
+        }));
+      } catch (e) {}
+    }
+
+    function parseCustomParam(encoded) {
+      try {
+        const decoded = decodeURIComponent(escape(atob(encoded)));
+        const payload = JSON.parse(decoded);
+        if (payload && Array.isArray(payload.sentences) && payload.sentences.length > 0) {
+          const stepLabels = [
+            '🌱 Step 1: Root Sentence',
+            '🌿 Step 2: Expansion +1',
+            '🌳 Step 3: Expansion +2',
+            '🌟 Step 4: Full Expansion'
+          ];
+          state.customSet = {
+            id: 'custom',
+            icon: '👩‍🏫',
+            name: payload.title || 'Teacher Custom Expansion',
+            tip: 'Arrange the words in grammatical English order to grow the sentence.',
+            sentences: payload.sentences.map((item, sIdx) => {
+              const words = item.s.split(/\s+/).filter(Boolean);
+              const prevWords = sIdx > 0
+                ? payload.sentences[sIdx - 1].s.split(/\s+/).filter(Boolean).map(w => w.toLowerCase().replace(/[.,?!]+$/, ''))
+                : [];
+              return {
+                e: item.e || '🧩',
+                stageLabel: stepLabels[sIdx] || `✨ Step ${sIdx + 1}: Sentence`,
+                stepNote: sIdx === 0
+                  ? 'Build the core root sentence first.'
+                  : 'Keep the root words and place the newly added expansion words (★) in order.',
+                tiles: words.map((w, idx) => {
+                  const clean = w.toLowerCase().replace(/[.,?!]+$/, '');
+                  const isNew = sIdx > 0 && !prevWords.includes(clean);
+                  return {
+                    w,
+                    r: idx === 0 ? 'S' : idx === 1 ? 'V' : 'O',
+                    n: isNew
+                  };
+                }),
+                t: item.m ? { [state.lang === 'en' ? 'es' : state.lang]: item.m, es: item.m } : {}
+              };
+            }),
+            remixes: [
+              {
+                e: '✍️',
+                template: 'In class today, I expanded my sentence to say _______.',
+                prefix: 'In class today, I expanded my sentence to say',
+                suffix: '.',
+                chips: ['where and when the action happened', 'why the event was important', 'more details about our lesson'],
+                t: {}
+              },
+              {
+                e: '🗣️',
+                template: 'I can write a detailed sentence about _______.',
+                prefix: 'I can write a detailed sentence about',
+                suffix: '.',
+                chips: ['my daily routine at school', 'what I learned this week', 'my family and community'],
+                t: {}
+              }
+            ]
+          };
+          if (payload.level === 'kids' || payload.level === 'older') state.level = payload.level;
+          document.getElementById('custom-banner').classList.remove('hidden');
+          document.getElementById('custom-banner-title').textContent = state.customSet.name;
+        }
+      } catch (e) {
+        showToast('Could not load custom class link.');
+      }
+    }
+
+    function clearCustomMode() {
+      state.customSet = null;
+      state.patternIdx = 0;
+      document.getElementById('custom-banner').classList.add('hidden');
+      window.history.replaceState({}, '', `${window.location.pathname}?level=${state.level}&lang=${state.lang}`);
+      renderAll();
+    }
+
+    // =========================================================================
+    // 4. SPEECH SYNTHESIS & RECOGNITION
+    // =========================================================================
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) {
+        showToast('Speech audio is not supported in this browser.');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'en-US';
+      utter.rate = state.speed;
+      window.speechSynthesis.speak(utter);
+    }
+
+    // =========================================================================
+    // 5. NAVIGATION & HELPERS
+    // =========================================================================
+    function getPatterns() {
+      if (state.customSet) return [state.customSet];
+      return GRAMMAR_DATA[state.level];
+    }
+
+    function getCurrentPattern() {
+      const patterns = getPatterns();
+      if (state.patternIdx >= patterns.length) state.patternIdx = 0;
+      return patterns[state.patternIdx];
+    }
+
+    function getTranslation(obj) {
+      if (state.lang === 'en' || !obj.t || !obj.t[state.lang]) return '';
+      return obj.t[state.lang];
+    }
+
+    function isRTL() {
+      return RTL_LANGS.includes(state.lang);
+    }
+
+    function setLevel(lvl) {
+      state.level = lvl;
+      state.patternIdx = 0;
+      buildState.sentIdx = 0;
+      remixState.frameIdx = 0;
+      saveState();
+      applyLevelUI();
+      renderAll();
+    }
+
+    function applyLevelUI() {
+      const kidsBtn = document.getElementById('btn-level-kids');
+      const olderBtn = document.getElementById('btn-level-older');
+      if (state.level === 'kids') {
+        document.body.classList.add('level-kids');
+        kidsBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-extrabold bg-amber-400 text-slate-950 shadow-xs';
+        olderBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100';
+      } else {
+        document.body.classList.remove('level-kids');
+        olderBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-900 text-white shadow-xs';
+        kidsBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100';
+      }
+    }
+
+    function setLanguage(lang) {
+      state.lang = lang;
+      saveState();
+      renderAll();
+    }
+
+    function setSpeed(spd) {
+      state.speed = spd;
+      saveState();
+      applySpeedUI();
+      showToast(spd === 0.75 ? '🐢 Slow & Clear speed (0.75x)' : '🐇 Normal speed (1.0x)');
+    }
+
+    function applySpeedUI() {
+      const slowBtn = document.getElementById('btn-speed-slow');
+      const normBtn = document.getElementById('btn-speed-normal');
+      if (state.speed === 0.75) {
+        slowBtn.className = 'px-2.5 py-1.5 rounded-xl text-xs font-extrabold bg-sky-600 text-white';
+        normBtn.className = 'px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100';
+      } else {
+        normBtn.className = 'px-2.5 py-1.5 rounded-xl text-xs font-extrabold bg-sky-600 text-white';
+        slowBtn.className = 'px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100';
+      }
+    }
+
+    function selectPattern(idx) {
+      state.patternIdx = idx;
+      buildState.sentIdx = 0;
+      remixState.frameIdx = 0;
+      state.stage = 'build';
+      renderAll();
+    }
+
+    function setStage(stage) {
+      state.stage = stage;
+      const buildBtn = document.getElementById('stage-btn-build');
+      const remixBtn = document.getElementById('stage-btn-remix');
+      const viewBuild = document.getElementById('view-build');
+      const viewRemix = document.getElementById('view-remix');
+
+      if (stage === 'build') {
+        buildBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-slate-900 text-white shadow-xs';
+        remixBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-200';
+        viewBuild.classList.remove('hidden');
+        viewRemix.classList.add('hidden');
+        setupBuildSentence();
+      } else {
+        remixBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-700 text-white shadow-xs';
+        buildBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-200';
+        viewRemix.classList.remove('hidden');
+        viewBuild.classList.add('hidden');
+        setupRemixFrame();
+      }
+    }
+
+    function isSentenceBuilt(patternId, sentIdx) {
+      return !!state.completedBuilds[`${state.level}:${patternId}:${sentIdx}`];
+    }
+
+    function updateHeaderStats() {
+      document.getElementById('star-count').textContent = state.stars;
+      const patterns = getPatterns();
+      const completedPatterns = patterns.filter(p =>
+        p.sentences.every((_, i) => isSentenceBuilt(p.id, i))
+      ).length;
+      document.getElementById('pattern-progress-badge').textContent = `${completedPatterns} / ${patterns.length} Completed`;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function escapeQuotes(str) {
+      return str.replace(/'/g, "\\'");
+    }
+
+    // =========================================================================
+    // 6. RENDER PATTERN TABS & PART 1 (TILE BUILDER)
+    // =========================================================================
+    function renderAll() {
+      updateHeaderStats();
+      renderPatternTabs();
+      setStage(state.stage);
+    }
+
+    function renderPatternTabs() {
+      const container = document.getElementById('pattern-tabs');
+      const patterns = getPatterns();
+      container.innerHTML = patterns.map((pat, idx) => {
+        const active = idx === state.patternIdx;
+        const doneCount = pat.sentences.filter((_, i) => isSentenceBuilt(pat.id, i)).length;
+        return `
+          <button onclick="selectPattern(${idx})"
+            class="tile-pop text-left rounded-3xl p-3.5 border transition ${
+              active
+                ? 'bg-slate-900 text-white border-slate-900 shadow-md'
+                : 'bg-white text-slate-800 border-slate-200 hover:border-amber-400 shadow-xs'
+            }">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-2xl">${pat.icon}</span>
+              <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full ${
+                active ? 'bg-amber-400 text-slate-950' : 'bg-slate-100 text-slate-600'
+              }">${doneCount}/${pat.sentences.length}</span>
+            </div>
+            <div class="text-xs sm:text-sm font-extrabold leading-snug">${pat.name}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function roleColorClasses(role, placed) {
+      if (role === 'S') {
+        return placed
+          ? 'bg-sky-600 text-white border-sky-700'
+          : 'bg-sky-100 text-sky-950 border-sky-300 hover:bg-sky-200';
+      }
+      if (role === 'V') {
+        return placed
+          ? 'bg-emerald-600 text-white border-emerald-700'
+          : 'bg-emerald-100 text-emerald-950 border-emerald-300 hover:bg-emerald-200';
+      }
+      return placed
+        ? 'bg-amber-500 text-slate-950 border-amber-600'
+        : 'bg-amber-100 text-amber-950 border-amber-300 hover:bg-amber-200';
+    }
+
+    function setupBuildSentence() {
+      const pat = getCurrentPattern();
+      if (buildState.sentIdx >= pat.sentences.length) buildState.sentIdx = 0;
+      const sentObj = pat.sentences[buildState.sentIdx];
+
+      document.getElementById('build-pattern-label').textContent = `${pat.icon} ${pat.name}`;
+      document.getElementById('build-step-title').textContent = `${sentObj.stageLabel || `Step ${buildState.sentIdx + 1} of ${pat.sentences.length}`} — Tap tiles in order`;
+      document.getElementById('build-expansion-badge').textContent = sentObj.stageLabel || `Step ${buildState.sentIdx + 1}`;
+      document.getElementById('build-emoji').textContent = sentObj.e;
+      document.getElementById('build-grammar-tip').textContent = sentObj.stepNote || pat.tip;
+
+      // Render 4-step expansion ladder buttons
+      const ladderEl = document.getElementById('expansion-ladder');
+      const shortNames = ['1. Root', '2. +Detail', '3. +Where/When', '4. +Full'];
+      ladderEl.innerHTML = pat.sentences.map((sItem, i) => {
+        const done = isSentenceBuilt(pat.id, i);
+        const current = i === buildState.sentIdx;
+        return `
+          <button onclick="jumpToBuildStep(${i})"
+            class="rounded-2xl px-2 py-2 text-center border text-xs font-extrabold transition ${
+              current
+                ? 'bg-indigo-600 text-white border-indigo-700 shadow-xs'
+                : done
+                ? 'bg-emerald-50 text-emerald-900 border-emerald-300 hover:bg-emerald-100'
+                : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+            }">
+            <div>${done ? '✅ ' : ''}${shortNames[i] || `Step ${i + 1}`}</div>
+            <div class="text-[10px] font-semibold opacity-80">${sItem.tiles.length} parts</div>
+          </button>
+        `;
+      }).join('');
+
+      const transEl = document.getElementById('build-translation');
+      const trans = getTranslation(sentObj);
+      transEl.textContent = trans;
+      transEl.setAttribute('dir', isRTL() ? 'rtl' : 'ltr');
+
+      document.getElementById('build-feedback').classList.add('hidden');
+
+      // Shuffle tiles cleanly (ensure not already in exact solved order if > 2 tiles)
+      let indexed = sentObj.tiles.map((tile, origIdx) => ({ ...tile, origIdx }));
+      if (indexed.length > 2) {
+        let attempts = 0;
+        do {
+          indexed = [...indexed].sort(() => Math.random() - 0.5);
+          attempts++;
+        } while (indexed.every((t, i) => t.origIdx === i) && attempts < 8);
+      } else {
+        indexed.reverse();
+      }
+
+      buildState.shuffledTiles = indexed;
+      buildState.chosenIndices = [];
+      buildState.solved = false;
+
+      renderBuildTiles();
+    }
+
+    function jumpToBuildStep(idx) {
+      buildState.sentIdx = idx;
+      setupBuildSentence();
+    }
+
+    function prevBuildSentence() {
+      const len = getCurrentPattern().sentences.length;
+      buildState.sentIdx = (buildState.sentIdx - 1 + len) % len;
+      setupBuildSentence();
+    }
+
+    function nextBuildSentence() {
+      const len = getCurrentPattern().sentences.length;
+      buildState.sentIdx = (buildState.sentIdx + 1) % len;
+      setupBuildSentence();
+    }
+
+    function speakTargetSentence() {
+      const sentObj = getCurrentPattern().sentences[buildState.sentIdx];
+      const fullText = sentObj.tiles.map(t => t.w).join(' ');
+      speakText(fullText);
+    }
+
+    function renderBuildTiles() {
+      const slotsEl = document.getElementById('build-slots');
+      const poolEl = document.getElementById('build-pool');
+
+      if (buildState.chosenIndices.length === 0) {
+        slotsEl.innerHTML = `<span class="text-xs font-semibold text-slate-400">Tap the colored word tiles below to build the sentence here...</span>`;
+      } else {
+        slotsEl.innerHTML = buildState.chosenIndices.map((poolIdx, slotPos) => {
+          const tile = buildState.shuffledTiles[poolIdx];
+          return `
+            <button onclick="removeBuildTile(${slotPos})"
+              class="tile-pop px-4 py-2.5 rounded-2xl border-2 font-extrabold text-base sm:text-lg shadow-xs ${roleColorClasses(tile.r, true)}">
+              ${tile.w}
+            </button>
+          `;
+        }).join('');
+      }
+
+      poolEl.innerHTML = buildState.shuffledTiles.map((tile, poolIdx) => {
+        const used = buildState.chosenIndices.includes(poolIdx);
+        const newBadge = tile.n && !used ? `<span class="ml-1 text-xs" title="New expansion detail">★</span>` : '';
+        return `
+          <button onclick="pickBuildTile(${poolIdx})" ${used ? 'disabled' : ''}
+            class="tile-pop px-4 py-2.5 rounded-2xl border-2 font-extrabold text-base sm:text-lg transition ${
+              used
+                ? 'bg-slate-100 text-slate-300 border-slate-200 cursor-default'
+                : `${roleColorClasses(tile.r, false)} shadow-xs`
+            }">
+            ${tile.w}${newBadge}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function pickBuildTile(poolIdx) {
+      if (buildState.solved || buildState.chosenIndices.includes(poolIdx)) return;
+      buildState.chosenIndices.push(poolIdx);
+      renderBuildTiles();
+      checkBuildCompletion();
+    }
+
+    function removeBuildTile(slotPos) {
+      if (buildState.solved) return;
+      buildState.chosenIndices.splice(slotPos, 1);
+      document.getElementById('build-feedback').classList.add('hidden');
+      renderBuildTiles();
+    }
+
+    function resetBuildTiles() {
+      buildState.chosenIndices = [];
+      buildState.solved = false;
+      document.getElementById('build-feedback').classList.add('hidden');
+      renderBuildTiles();
+    }
+
+    function giveTileHint() {
+      if (buildState.solved) return;
+      const pat = getCurrentPattern();
+      const sentObj = pat.sentences[buildState.sentIdx];
+      // Find first mismatch or next needed position
+      let correctPrefixLen = 0;
+      while (
+        correctPrefixLen < buildState.chosenIndices.length &&
+        buildState.shuffledTiles[buildState.chosenIndices[correctPrefixLen]].w === sentObj.tiles[correctPrefixLen].w
+      ) {
+        correctPrefixLen++;
+      }
+      buildState.chosenIndices = buildState.chosenIndices.slice(0, correctPrefixLen);
+      if (correctPrefixLen < sentObj.tiles.length) {
+        const neededWord = sentObj.tiles[correctPrefixLen].w;
+        const poolIdx = buildState.shuffledTiles.findIndex(
+          (t, idx) => t.w === neededWord && !buildState.chosenIndices.includes(idx)
+        );
+        if (poolIdx !== -1) {
+          buildState.chosenIndices.push(poolIdx);
+        }
+      }
+      renderBuildTiles();
+      checkBuildCompletion();
+    }
+
+    function checkBuildCompletion() {
+      const pat = getCurrentPattern();
+      const sentObj = pat.sentences[buildState.sentIdx];
+      if (buildState.chosenIndices.length < sentObj.tiles.length) return;
+
+      const builtText = buildState.chosenIndices.map(i => buildState.shuffledTiles[i].w).join(' ');
+      const targetText = sentObj.tiles.map(t => t.w).join(' ');
+      const fb = document.getElementById('build-feedback');
+
+      if (builtText === targetText) {
+        buildState.solved = true;
+        const key = `${state.level}:${pat.id}:${buildState.sentIdx}`;
+        state.stars += 1;
+        state.completedBuilds[key] = true;
+        saveState();
+        updateHeaderStats();
+        renderPatternTabs();
+
+        speakText(targetText);
+
+        const isLastInPattern = buildState.sentIdx >= pat.sentences.length - 1;
+        fb.className = 'rounded-2xl p-4 text-sm font-extrabold bg-emerald-100 text-emerald-950 flex flex-wrap items-center justify-between gap-3';
+        fb.innerHTML = `
+          <span>🎉 ${isLastInPattern ? 'Full sentence expansion complete!' : 'Great! Now expand this root sentence further:'} “${targetText}” (+1 ⭐)</span>
+          <div class="flex gap-2">
+            <button onclick="speakText('${escapeQuotes(targetText)}')" class="rounded-xl bg-white border border-emerald-300 text-emerald-900 px-3 py-1.5 text-xs font-extrabold">🔊 Listen Again</button>
+            ${
+              isLastInPattern
+                ? `<button onclick="setStage('remix')" class="rounded-xl bg-emerald-700 text-white px-4 py-1.5 text-xs font-extrabold hover:bg-emerald-800">Start Part 2: Frame Remix →</button>`
+                : `<button onclick="nextBuildSentence()" class="rounded-xl bg-emerald-700 text-white px-4 py-1.5 text-xs font-extrabold hover:bg-emerald-800">Expand to Step ${buildState.sentIdx + 2} →</button>`
+            }
+          </div>
+        `;
+        fb.classList.remove('hidden');
+      } else {
+        fb.className = 'rounded-2xl p-3.5 text-xs font-bold bg-rose-100 text-rose-900 flex flex-wrap items-center justify-between gap-2';
+        fb.innerHTML = `
+          <span>Almost! Keep the root sentence together and add the ★ expansion details in order (Blue Subject → Green Verb → Amber Detail). Tap a tile above to move it or tap 💡 Hint.</span>
+        `;
+        fb.classList.remove('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 7. PART 2: SENTENCE FRAME REMIX
+    // =========================================================================
+    function setupRemixFrame() {
+      const pat = getCurrentPattern();
+      if (remixState.frameIdx >= pat.remixes.length) remixState.frameIdx = 0;
+      const frame = pat.remixes[remixState.frameIdx];
+
+      document.getElementById('remix-step-title').textContent = `Frame Remix ${remixState.frameIdx + 1} of ${pat.remixes.length} — Create your own sentence!`;
+      document.getElementById('remix-emoji').textContent = frame.e;
+      document.getElementById('remix-frame-template').textContent = frame.template;
+      document.getElementById('remix-prefix-text').textContent = frame.prefix;
+      document.getElementById('remix-suffix-text').textContent = frame.suffix;
+
+      const transEl = document.getElementById('remix-translation');
+      const trans = getTranslation(frame);
+      transEl.textContent = trans;
+      transEl.setAttribute('dir', isRTL() ? 'rtl' : 'ltr');
+
+      document.getElementById('remix-custom-input').value = '';
+      document.getElementById('remix-feedback').classList.add('hidden');
+
+      const chipsEl = document.getElementById('remix-chips');
+      chipsEl.innerHTML = frame.chips.map(chip => `
+        <button onclick="selectRemixChip('${escapeQuotes(chip)}')"
+          class="tile-pop rounded-2xl bg-white border border-slate-300 hover:border-emerald-500 hover:bg-emerald-50 px-3.5 py-2 text-xs sm:text-sm font-extrabold text-slate-800 shadow-2xs">
+          + ${chip}
+        </button>
+      `).join('');
+    }
+
+    function prevRemixFrame() {
+      const len = getCurrentPattern().remixes.length;
+      remixState.frameIdx = (remixState.frameIdx - 1 + len) % len;
+      setupRemixFrame();
+    }
+
+    function nextRemixFrame() {
+      const len = getCurrentPattern().remixes.length;
+      remixState.frameIdx = (remixState.frameIdx + 1) % len;
+      setupRemixFrame();
+    }
+
+    function selectRemixChip(chipText) {
+      document.getElementById('remix-custom-input').value = chipText;
+      hearAssembledRemix();
+    }
+
+    function updateRemixPreview() {
+      document.getElementById('remix-feedback').classList.add('hidden');
+    }
+
+    function getAssembledRemixSentence() {
+      const pat = getCurrentPattern();
+      const frame = pat.remixes[remixState.frameIdx];
+      const ending = document.getElementById('remix-custom-input').value.trim().replace(/[.?!]+$/, '');
+      if (!ending) return '';
+      return `${frame.prefix} ${ending}${frame.suffix}`;
+    }
+
+    function hearAssembledRemix() {
+      const full = getAssembledRemixSentence();
+      if (!full) {
+        showToast('Tap a word idea chip or type your own ending first!');
+        return;
+      }
+      speakText(full);
+    }
+
+    function dictateRemixEnding() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const micLabel = document.getElementById('remix-mic-label');
+      const inputBox = document.getElementById('remix-custom-input');
+
+      if (!SpeechRec) {
+        showToast('Speech-to-text works best in Chrome or Edge. You can type or tap a word chip!');
+        return;
+      }
+
+      const recognition = new SpeechRec();
+      recognition.lang = 'en-US';
+      recognition.interimResults = false;
+
+      micLabel.textContent = 'Listening...';
+      recognition.onresult = (event) => {
+        micLabel.textContent = 'Speak Ending';
+        const spoken = event.results[0][0].transcript.trim().replace(/[.?!]+$/, '');
+        inputBox.value = spoken;
+        hearAssembledRemix();
+      };
+
+      recognition.onerror = () => {
+        micLabel.textContent = 'Speak Ending';
+        showToast('Could not hear microphone audio. Try typing or tapping a word idea!');
+      };
+
+      recognition.onend = () => {
+        micLabel.textContent = 'Speak Ending';
+      };
+
+      recognition.start();
+    }
+
+    function saveRemixedSentence() {
+      const full = getAssembledRemixSentence();
+      if (!full) {
+        showToast('Please complete the sentence before saving!');
+        return;
+      }
+
+      const pat = getCurrentPattern();
+      state.stars += 1;
+      state.savedRemixes.push({
+        patternName: `${pat.icon} ${pat.name}`,
+        sentence: full,
+        level: state.level
+      });
+      saveState();
+      updateHeaderStats();
+      speakText(full);
+
+      const fb = document.getElementById('remix-feedback');
+      const hasSecondFrame = remixState.frameIdx < pat.remixes.length - 1;
+      fb.className = 'rounded-2xl p-4 text-sm font-extrabold bg-emerald-100 text-emerald-950 flex flex-wrap items-center justify-between gap-3';
+      fb.innerHTML = `
+        <span>⭐ Saved to your PDF Report: “${full}” (+1 ⭐)</span>
+        ${
+          hasSecondFrame
+            ? `<button onclick="nextRemixFrame()" class="rounded-xl bg-emerald-700 text-white px-4 py-1.5 text-xs font-extrabold">Try Frame 2 →</button>`
+            : `<button onclick="openReportModal()" class="rounded-xl bg-slate-900 text-white px-4 py-1.5 text-xs font-extrabold">🖨️ View Report</button>`
+        }
+      `;
+      fb.classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 8. PRINTABLE REPORT & CLEAR LOG
+    // =========================================================================
+    function openReportModal() {
+      const modal = document.getElementById('report-modal');
+      modal.classList.remove('hidden');
+      cancelClearConfirm();
+
+      const patterns = getPatterns();
+      let totalBuilt = 0;
+      const breakdownHTML = patterns.map(pat => {
+        const builtCount = pat.sentences.filter((_, i) => isSentenceBuilt(pat.id, i)).length;
+        totalBuilt += builtCount;
+        return `
+          <div class="rounded-2xl border border-slate-200 p-3.5 bg-slate-50/60 flex items-center justify-between">
+            <span class="text-sm font-extrabold text-slate-900">${pat.icon} ${pat.name}</span>
+            <span class="text-xs font-extrabold px-2.5 py-1 rounded-full ${
+              builtCount === pat.sentences.length ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700'
+            }">${builtCount} / ${pat.sentences.length} Sentences Built</span>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('report-stars').textContent = `${state.stars} ⭐`;
+      document.getElementById('report-built-count').textContent = `${totalBuilt} Sentences`;
+      document.getElementById('report-breakdown').innerHTML = breakdownHTML;
+
+      const levelRemixes = state.savedRemixes.filter(r => r.level === state.level);
+      const remixContainer = document.getElementById('report-remixes-list');
+      if (levelRemixes.length === 0) {
+        remixContainer.innerHTML = `<p class="text-xs text-slate-500 italic bg-slate-50 rounded-xl p-3">No frame remixes saved yet. Complete Part 2 (Frame Remix) to record your custom sentences!</p>`;
+      } else {
+        remixContainer.innerHTML = levelRemixes.map(item => `
+          <div class="rounded-xl border border-slate-200 bg-white p-3 text-xs">
+            <span class="font-extrabold text-indigo-700 mr-2">[${item.patternName}]</span>
+            <span class="font-semibold text-slate-800">“${item.sentence}”</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    function closeReportModal() {
+      document.getElementById('report-modal').classList.add('hidden');
+    }
+
+    function saveStudentName(val) {
+      state.studentName = val;
+      saveState();
+    }
+
+    function showClearConfirm() {
+      document.getElementById('clear-log-btn-1').classList.add('hidden');
+      document.getElementById('clear-log-confirm').classList.remove('hidden');
+    }
+
+    function cancelClearConfirm() {
+      document.getElementById('clear-log-confirm').classList.add('hidden');
+      document.getElementById('clear-log-btn-1').classList.remove('hidden');
+    }
+
+    function confirmClearLog() {
+      state.stars = 0;
+      state.completedBuilds = {};
+      state.savedRemixes = [];
+      state.studentName = '';
+      document.getElementById('student-name-input').value = '';
+      saveState();
+      cancelClearConfirm();
+      openReportModal();
+      renderAll();
+      showToast('Student session log cleared.');
+    }
+
+    function printReport() {
+      const name = (state.studentName || '').trim() || 'Student';
+      const patterns = getPatterns();
+      let totalBuilt = 0;
+
+      const printBreakdownHTML = patterns.map(pat => {
+        const builtCount = pat.sentences.filter((_, i) => isSentenceBuilt(pat.id, i)).length;
+        totalBuilt += builtCount;
+        return `
+          <div class="print-card p-3 rounded-xl flex justify-between font-bold text-sm">
+            <span>${pat.icon} ${pat.name}</span>
+            <span>${builtCount} / ${pat.sentences.length} Sentences Built</span>
+          </div>
+        `;
+      }).join('');
+
+      const levelRemixes = state.savedRemixes.filter(r => r.level === state.level);
+      const printRemixesHTML = levelRemixes.length
+        ? levelRemixes.map(item => `
+            <div class="print-card p-2.5 rounded-xl text-xs">
+              <strong>[${item.patternName}]</strong> ${item.sentence}
+            </div>
+          `).join('')
+        : `<p class="text-xs text-slate-500">No custom frame remixes saved in this session.</p>`;
+
+      document.getElementById('print-date').textContent = new Date().toLocaleDateString();
+      document.getElementById('print-student-name').textContent = name;
+      document.getElementById('print-level').textContent = state.level === 'kids' ? 'Kids (Grades K–4)' : 'Older (Grades 5–Adult)';
+      document.getElementById('print-score').textContent = `${state.stars} Stars • ${totalBuilt} Sentences`;
+      document.getElementById('print-breakdown').innerHTML = printBreakdownHTML;
+      document.getElementById('print-remixes').innerHTML = printRemixesHTML;
+
+      closeReportModal();
+      setTimeout(() => window.print(), 150);
+    }
+
+    // =========================================================================
+    // 9. TEACHER CUSTOMIZER & CLASS LINK GENERATOR
+    // =========================================================================
+    function toggleTeacherDrawer() {
+      document.getElementById('teacher-drawer').classList.toggle('hidden');
+    }
+
+    function generateClassLink() {
+      const title = document.getElementById('teacher-set-title').value.trim() || 'Custom Sentence Scramble';
+      const level = document.getElementById('teacher-set-level').value;
+      const rawLines = document.getElementById('teacher-sentences-input').value.trim().split('\n').filter(Boolean);
+
+      if (rawLines.length === 0) {
+        showToast('Please enter at least one sentence line first.');
+        return;
+      }
+
+      const sentences = rawLines.slice(0, 6).map(line => {
+        const parts = line.split('|').map(p => p.trim());
+        if (parts.length >= 3) {
+          return { e: parts[0], s: parts[1], m: parts[2] };
+        } else if (parts.length === 2) {
+          return { e: parts[0], s: parts[1], m: '' };
+        } else {
+          return { e: '🧩', s: parts[0], m: '' };
+        }
+      });
+
+      const payload = JSON.stringify({ title, level, sentences });
+      const encoded = btoa(unescape(encodeURIComponent(payload)));
+      const baseUrl = window.location.origin + window.location.pathname;
+      const fullUrl = `${baseUrl}?level=${level}&lang=${state.lang}&c=${encoded}`;
+
+      const outInput = document.getElementById('generated-link-output');
+      outInput.value = fullUrl;
+      outInput.select();
+      try {
+        document.execCommand('copy');
+        showToast('Class link copied to clipboard!');
+      } catch (e) {
+        showToast('Class link generated! Copy it from the box.');
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
